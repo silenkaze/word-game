@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>字靈無限對決：語源神話 (無限制字庫 ‧ 多重字義全解析版)</title>
+  <title>字靈無限對決：語源神話 (WORD DUEL: OMNI-LEXICON)</title>
+  <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;900&family=Noto+Sans+TC:wght@400;700&display=swap');
@@ -19,6 +20,7 @@
     .neon-border-p1 { box-shadow: 0 0 16px rgba(56, 189, 248, 0.45), inset 0 0 12px rgba(56, 189, 248, 0.2); }
     .neon-border-p2 { box-shadow: 0 0 16px rgba(244, 63, 94, 0.45), inset 0 0 12px rgba(244, 63, 94, 0.2); }
     .neon-border-ai { box-shadow: 0 0 16px rgba(168, 85, 247, 0.5), inset 0 0 12px rgba(168, 85, 247, 0.25); }
+    .neon-border-endless { box-shadow: 0 0 18px rgba(245, 158, 11, 0.5), inset 0 0 14px rgba(245, 158, 11, 0.25); }
     .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
     @keyframes shake {
       10%, 90% { transform: translate3d(-2px, 0, 0); }
@@ -50,54 +52,134 @@
 </head>
 <body class="p-2 sm:p-4 flex flex-col items-center justify-center min-h-screen">
 
-  <!-- 頂部主導航 -->
-  <header class="w-full max-w-5xl flex flex-wrap items-center justify-between gap-3 mb-3 bg-slate-900/80 backdrop-blur border border-slate-700/60 p-3 sm:p-4 rounded-2xl shadow-xl">
+  <!-- 頂部主導航列 -->
+  <header class="w-full max-w-5xl flex flex-wrap items-center justify-between gap-2 mb-3 bg-slate-900/80 backdrop-blur border border-slate-700/60 p-3 sm:p-4 rounded-2xl shadow-xl">
     <div class="flex items-center gap-3">
       <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-cyan-500 via-indigo-500 to-purple-600 flex items-center justify-center text-2xl shadow-lg shadow-indigo-500/20">
         ⚡
       </div>
       <div>
-        <h1 class="text-lg sm:text-xl font-black font-fantasy tracking-wider bg-gradient-to-r from-cyan-300 via-purple-300 to-rose-400 bg-clip-text text-transparent">
+        <h1 class="text-base sm:text-xl font-black font-fantasy tracking-wider bg-gradient-to-r from-cyan-300 via-purple-300 to-rose-400 bg-clip-text text-transparent">
           WORD DUEL: OMNI-LEXICON
         </h1>
-        <p class="text-xs text-slate-400">完整英語大辭典 ‧ 出招自動發音 ‧ 一字多義全解析</p>
+        <p class="text-[11px] sm:text-xs text-slate-400">即時蓄力 ‧ 無盡連斬 ‧ 總時限挑戰 ‧ AI 戰績排行榜</p>
       </div>
     </div>
 
-    <!-- 模式選擇與功能開關 -->
-    <div class="flex flex-wrap items-center gap-2">
-      <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
-        <button id="modeAiBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-purple-600 text-white shadow-md flex items-center gap-1 cursor-pointer">
-          <span>🤖</span>
-          <span>單人 vs AI</span>
+    <!-- 模式選擇與控制按鈕列 -->
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <!-- 戰鬥節奏系統切換：即時對戰 vs 經典回合制 -->
+      <div class="flex bg-slate-950 p-1 rounded-xl border border-amber-500/40">
+        <button id="sysRealtimeBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-600 text-white shadow-md flex items-center gap-1 cursor-pointer">
+          <span>⚡</span>
+          <span>即時對戰</span>
         </button>
-        <button id="modePvpBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer">
-          <span>👥</span>
-          <span>同機雙人</span>
+        <button id="sysTurnBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer">
+          <span>⚔️</span>
+          <span>回合制</span>
         </button>
       </div>
 
-      <div id="aiDiffWrapper" class="flex items-center gap-1 bg-slate-950 px-2 py-1 rounded-xl border border-slate-800 text-xs">
-        <span class="text-slate-400">難度:</span>
+      <!-- 即時模式開始 / 暫停控制按鈕 -->
+      <button id="rtControlBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-black border border-emerald-400/60 bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/30 transition-all flex items-center gap-1 active:scale-95 cursor-pointer animate-pulse">
+        <span id="rtControlIcon">▶️</span>
+        <span id="rtControlText">開始戰鬥</span>
+      </button>
+
+      <!-- 對戰類型切換：單人 / 無盡模式 / 雙人 -->
+      <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+        <button id="modeAiBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-purple-600 text-white shadow-md flex items-center gap-1 cursor-pointer">
+          <span>🤖</span>
+          <span>單人</span>
+        </button>
+        <button id="modeEndlessBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer" title="在總遊戲時間內不斷擊敗復活強化的 AI">
+          <span>♾️</span>
+          <span>無盡模式</span>
+        </button>
+        <button id="modePvpBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer">
+          <span>👥</span>
+          <span>雙人</span>
+        </button>
+      </div>
+
+      <!-- AI 難度選擇 -->
+      <div id="aiDiffWrapper" class="flex items-center gap-1 bg-slate-950 px-2 py-1.5 rounded-xl border border-slate-800 text-xs">
         <select id="aiDifficulty" class="bg-transparent text-purple-300 font-bold focus:outline-none cursor-pointer">
           <option value="easy" class="bg-slate-900 text-slate-200">初階 AI</option>
           <option value="normal" class="bg-slate-900 text-slate-200" selected>中階 AI</option>
-          <option value="hard" class="bg-slate-900 text-slate-200">高階語靈 AI</option>
+          <option value="hard" class="bg-slate-900 text-amber-300 font-bold">高階魔王 (1000HP)</option>
         </select>
       </div>
 
+      <!-- 單回合倒數計時器開關 -->
+      <button id="timerToggleBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/70 hover:bg-slate-700 text-slate-300 transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer" title="開啟或關閉回合制單回合倒數換邊">
+        <span id="timerIcon">⏱️</span>
+        <span id="timerToggleText">回合限時：關</span>
+      </button>
+
       <!-- 自動朗讀開關 -->
-      <button id="autoTtsBtn" class="px-3 py-2 rounded-xl text-xs font-bold border border-emerald-500/40 bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-300 transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer" title="切換出招時是否自動朗讀英文發音">
+      <button id="autoTtsBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-emerald-500/40 bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-300 transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer" title="切換出招時是否自動朗讀英文發音">
         <span id="autoTtsIcon">🔊</span>
         <span id="autoTtsText">朗讀：開</span>
       </button>
 
-      <button id="restartBtn" class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer">
+      <!-- 排行榜按鈕 -->
+      <button id="openLeaderboardBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-amber-500/40 bg-amber-950/40 hover:bg-amber-900/60 text-amber-300 transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer">
+        <span>🏆</span>
+        <span>排行榜</span>
+      </button>
+
+      <!-- 自定義戰鬥設定按鈕 -->
+      <button id="openCustomBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-cyan-500/40 bg-cyan-950/40 hover:bg-cyan-900/60 text-cyan-300 transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer">
+        <span>⚙️</span>
+        <span>戰鬥設定</span>
+      </button>
+
+      <!-- 重置對局按鈕 -->
+      <button id="restartBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer">
         <span>🔄</span>
-        <span>新對局</span>
+        <span>重置</span>
       </button>
     </div>
   </header>
+
+  <!-- 頂部全域計時與無盡模式戰況儀表板 -->
+  <section id="globalHudBar" class="w-full max-w-5xl mb-3 bg-slate-900/90 border border-slate-700/80 rounded-2xl px-4 py-2.5 shadow-lg flex flex-wrap items-center justify-between gap-3">
+    <!-- 總遊戲時間 / 經過時間顯示 -->
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2">
+        <span class="text-lg" id="globalClockIcon">⏳</span>
+        <div>
+          <div class="text-[10px] text-slate-400 font-bold" id="globalClockLabel">對局經過時間</div>
+          <div id="globalClockDisplay" class="font-mono font-black text-lg sm:text-xl text-cyan-300 tracking-wider">00:00</div>
+        </div>
+      </div>
+      <span id="globalTimerBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 font-bold">
+        不限總時長
+      </span>
+    </div>
+
+    <!-- 無盡模式與累積戰績指標 -->
+    <div class="flex flex-wrap items-center gap-3 sm:gap-5 text-xs">
+      <div id="endlessWaveBox" class="hidden flex items-center gap-2 bg-amber-950/50 border border-amber-500/40 px-3 py-1 rounded-xl">
+        <span class="text-base">♾️</span>
+        <div>
+          <div class="text-[10px] text-amber-300/80 font-bold">無盡波數 / 擊敗數</div>
+          <div class="font-mono font-black text-sm text-amber-300">Wave <span id="waveNumVal">1</span> (<span id="killsNumVal">0</span> 擊破)</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <span class="text-slate-400">累積輸出：</span>
+        <span id="totalDamageVal" class="font-mono font-black text-rose-400 text-sm">0</span>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <span class="text-slate-400">使用單字：</span>
+        <span id="playerWordsCountVal" class="font-mono font-black text-emerald-400 text-sm">0 字</span>
+      </div>
+    </div>
+  </section>
 
   <!-- 戰鬥主舞台 -->
   <main id="battleField" class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-4 relative">
@@ -114,14 +196,14 @@
             <div>
               <div class="font-bold text-cyan-300 text-sm sm:text-base flex items-center gap-1">
                 玩家 1 (蒼藍魔導)
-                <span id="p1TurnBadge" class="hidden text-[10px] bg-cyan-500 text-slate-950 font-black px-1.5 py-0.5 rounded">YOUR TURN</span>
+                <span id="p1TurnBadge" class="text-[10px] bg-cyan-500 text-slate-950 font-black px-1.5 py-0.5 rounded">READY</span>
               </div>
               <div class="text-[11px] text-slate-400">能量結晶護盾：<span id="p1ShieldVal" class="text-cyan-400 font-bold">0</span></div>
             </div>
           </div>
           <div class="text-right">
             <span class="text-xs text-slate-400">生命值</span>
-            <div class="font-fantasy font-black text-xl text-cyan-300"><span id="p1HpVal">100</span> / 100</div>
+            <div class="font-fantasy font-black text-xl text-cyan-300"><span id="p1HpVal">100</span> / <span id="p1MaxHpVal">100</span></div>
           </div>
         </div>
 
@@ -131,14 +213,14 @@
         </div>
       </div>
 
-      <div class="my-4 py-3 px-4 rounded-xl bg-slate-950/70 border border-slate-800/80 min-h-[90px] flex flex-col justify-center items-center text-center">
-        <div id="p1CastSpell" class="text-lg font-black font-fantasy text-cyan-300 tracking-wider">等待詠唱...</div>
-        <div id="p1CastDetail" class="text-xs text-slate-400 mt-1">鍵入任意英文單字或點擊麥克風出招</div>
+      <div class="my-3 py-3 px-4 rounded-xl bg-slate-950/70 border border-slate-800/80 min-h-[84px] flex flex-col justify-center items-center text-center">
+        <div id="p1CastSpell" class="text-lg font-black font-fantasy text-cyan-300 tracking-wider">待機準備中...</div>
+        <div id="p1CastDetail" class="text-xs text-slate-400 mt-1">點擊「▶️ 開始戰鬥」啟動即時攻防</div>
       </div>
 
       <div class="flex justify-between items-center text-xs text-slate-400 pt-2 border-t border-slate-800">
-        <div>連擊威力倍率：<span id="p1Combo" class="text-amber-400 font-bold">x1.0</span></div>
-        <div id="p1Status" class="text-emerald-400 font-bold">準備就緒</div>
+        <div>連擊威力倍率：<span id="p1Combo" class="text-slate-500 font-bold">x1.0 (無加成)</span></div>
+        <div id="p1Status" class="text-emerald-400 font-bold">自由連發就緒</div>
       </div>
     </section>
 
@@ -151,7 +233,7 @@
           <div class="flex items-center gap-2">
             <span class="text-2xl" id="p2Avatar">🤖</span>
             <div>
-              <div class="font-bold text-purple-300 text-sm sm:text-base flex items-center gap-1">
+              <div class="font-bold text-purple-300 text-sm sm:text-base flex items-center gap-1 flex-wrap">
                 <span id="p2NameLabel">詞魂智腦 (AI 挑戰者)</span>
                 <span id="p2TurnBadge" class="hidden text-[10px] bg-purple-500 text-slate-950 font-black px-1.5 py-0.5 rounded">AI THINKING</span>
               </div>
@@ -160,7 +242,7 @@
           </div>
           <div class="text-right">
             <span class="text-xs text-slate-400">生命值</span>
-            <div class="font-fantasy font-black text-xl text-purple-300"><span id="p2HpVal">100</span> / 100</div>
+            <div class="font-fantasy font-black text-xl text-purple-300"><span id="p2HpVal">100</span> / <span id="p2MaxHpVal">100</span></div>
           </div>
         </div>
 
@@ -168,30 +250,70 @@
           <div id="p2HpBar" class="h-full bg-gradient-to-r from-purple-500 to-rose-500 transition-all duration-300 w-full"></div>
           <div id="p2ShieldBar" class="absolute top-0 left-0 h-full bg-indigo-400/80 transition-all duration-300 w-0"></div>
         </div>
+
+        <!-- 即時模式 AI ATB 蓄力進度條 -->
+        <div id="aiAtbContainer" class="mt-2 bg-slate-950/90 p-2 rounded-lg border border-amber-500/40">
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-amber-300 font-bold flex items-center gap-1">
+              <span>⚡</span>
+              <span>AI 魔導詠唱蓄力 (ATB)</span>
+            </span>
+            <span id="aiAtbText" class="font-mono text-amber-400 font-bold">待機中 (0%)</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="aiAtbBar" class="h-full bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 transition-all duration-75 w-0"></div>
+          </div>
+        </div>
       </div>
 
-      <div class="my-4 py-3 px-4 rounded-xl bg-slate-950/70 border border-slate-800/80 min-h-[90px] flex flex-col justify-center items-center text-center">
-        <div id="p2CastSpell" class="text-lg font-black font-fantasy text-purple-300 tracking-wider">防禦姿態</div>
-        <div id="p2CastDetail" class="text-xs text-slate-400 mt-1">等待輪替行動...</div>
+      <div class="my-3 py-3 px-4 rounded-xl bg-slate-950/70 border border-slate-800/80 min-h-[84px] flex flex-col justify-center items-center text-center">
+        <div id="p2CastSpell" class="text-lg font-black font-fantasy text-purple-300 tracking-wider">蓄力待命</div>
+        <div id="p2CastDetail" class="text-xs text-slate-400 mt-1">等待戰鬥開始訊號...</div>
       </div>
 
       <div class="flex justify-between items-center text-xs text-slate-400 pt-2 border-t border-slate-800">
-        <div>連擊威力倍率：<span id="p2Combo" class="text-amber-400 font-bold">x1.0</span></div>
-        <div id="p2Status" class="text-slate-400 font-bold">休眠等待</div>
+        <div>連擊威力倍率：<span id="p2Combo" class="text-slate-500 font-bold">x1.0 (無加成)</span></div>
+        <div id="p2Status" class="text-amber-400 font-bold">待機未啟動</div>
       </div>
     </section>
   </main>
 
   <!-- 中間出招輸入面板 -->
-  <section class="w-full max-w-5xl mt-3 bg-slate-900/90 border border-slate-700 rounded-2xl p-4 shadow-xl">
+  <section class="w-full max-w-5xl mt-3 bg-slate-900/90 border border-slate-700 rounded-2xl p-4 shadow-xl relative">
+    <!-- 即時待機提示橫幅 -->
+    <div id="rtStandbyBanner" class="mb-3 p-3 rounded-xl bg-gradient-to-r from-emerald-950/90 via-teal-950/90 to-emerald-950/90 border border-emerald-500/60 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+      <div class="flex items-center gap-2 text-xs sm:text-sm text-emerald-200 font-bold">
+        <span class="text-lg">⚡</span>
+        <span id="standbyBannerText">即時對戰已就緒！準備好後請點擊開始（或按 Enter 鍵）：</span>
+      </div>
+      <button id="bannerStartBtn" type="button" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm shadow-md active:scale-95 transition-all cursor-pointer flex items-center gap-1.5">
+        <span>▶️</span>
+        <span>立即開始即時戰鬥</span>
+      </button>
+    </div>
+
+    <!-- 回合制單回合倒數計時顯示條 -->
+    <div id="turnTimerWrapper" class="hidden mb-3 bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+      <div class="flex items-center justify-between text-xs mb-1">
+        <span class="font-bold text-slate-300 flex items-center gap-1">
+          <span>⏳</span>
+          <span>單回合剩餘時間（時間歸零自動換邊）：</span>
+        </span>
+        <span id="timerCountdownText" class="font-mono font-black text-sm text-emerald-400">15.0 秒</span>
+      </div>
+      <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+        <div id="timerProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-100 w-full"></div>
+      </div>
+    </div>
+
     <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-2 border-b border-slate-800 text-xs">
       <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full animate-ping" id="turnIndicatorDot" style="background:#38bdf8;"></span>
-        <span class="font-bold text-slate-200" id="turnPrompt">輪到 P1 詠唱魔咒：</span>
-        <span class="text-slate-400">（出招成功將自動朗讀單字發音）</span>
+        <span class="w-2.5 h-2.5 rounded-full animate-ping" id="turnIndicatorDot" style="background:#f59e0b;"></span>
+        <span class="font-bold text-slate-200" id="turnPrompt">⚡ 即時模式待機中：點擊「開始戰鬥」後即可連續輸入單字！</span>
+        <span class="text-slate-400" id="ruleBadgeText">（嚴格辭典白名單 ‧ 亂碼反噬扣血）</span>
       </div>
       <div class="text-slate-400">
-        詞庫狀態：<span id="lexiconStatusBadge" class="text-emerald-400 font-bold">大辭典載入中...</span>
+        詞庫：<span id="lexiconStatusBadge" class="text-emerald-400 font-bold">載入中...</span>
       </div>
     </div>
 
@@ -199,6 +321,7 @@
     <div class="flex flex-col sm:flex-row gap-2">
       <button 
         id="voiceBtn" 
+        type="button"
         title="點擊開始英語語音辨識"
         class="px-4 py-3 rounded-xl font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition-all flex items-center justify-center gap-2 text-sm shadow-md active:scale-95 shrink-0 cursor-pointer"
       >
@@ -213,18 +336,18 @@
           autocomplete="off"
           autocorrect="off"
           spellcheck="false"
-          placeholder="口說或鍵入任意英文單字（例：strike, shield, charge, light...）" 
+          placeholder="口說或鍵入真實英文單字（例：dragon, strike, shield, phoenix...）" 
           class="w-full bg-slate-950/80 border-2 border-slate-700 rounded-xl px-4 py-3 text-base sm:text-lg font-bold text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition-all font-mono"
         />
         <div id="inputHint" class="absolute right-3 top-3 text-xs font-mono text-slate-400 pointer-events-none"></div>
       </div>
 
       <div class="flex gap-2 shrink-0">
-        <button id="attackBtn" class="flex-1 sm:flex-none px-6 py-3 rounded-xl font-black bg-gradient-to-r from-rose-600 to-red-500 hover:from-rose-500 hover:to-red-400 text-white shadow-lg shadow-rose-600/30 active:scale-95 transition-all flex items-center justify-center gap-1.5 text-sm cursor-pointer">
+        <button id="attackBtn" type="button" class="flex-1 sm:flex-none px-6 py-3 rounded-xl font-black bg-gradient-to-r from-rose-600 to-red-500 hover:from-rose-500 hover:to-red-400 text-white shadow-lg shadow-rose-600/30 active:scale-95 transition-all flex items-center justify-center gap-1.5 text-sm cursor-pointer">
           <span>⚔</span>
           <span>攻擊 (Enter)</span>
         </button>
-        <button id="defendBtn" class="flex-1 sm:flex-none px-6 py-3 rounded-xl font-black bg-gradient-to-r from-sky-600 to-blue-500 hover:from-sky-500 hover:to-blue-400 text-white shadow-lg shadow-sky-600/30 active:scale-95 transition-all flex items-center justify-center gap-1.5 text-sm cursor-pointer">
+        <button id="defendBtn" type="button" class="flex-1 sm:flex-none px-6 py-3 rounded-xl font-black bg-gradient-to-r from-sky-600 to-blue-500 hover:from-sky-500 hover:to-blue-400 text-white shadow-lg shadow-sky-600/30 active:scale-95 transition-all flex items-center justify-center gap-1.5 text-sm cursor-pointer">
           <span>🛡️</span>
           <span>護盾 (Shift+Enter)</span>
         </button>
@@ -233,7 +356,7 @@
 
     <!-- 即時提示 -->
     <div class="flex items-center justify-between text-[11px] text-slate-400 mt-2 px-1">
-      <span id="speechRealtimeHint">💡 提示：輸入任意真單字（支援口說「attack + 單字」直接出招）</span>
+      <span id="speechRealtimeHint">💡 提示：嚴格驗證真實英文單字；即時模式下輸入無效亂碼將觸發精神反噬（-5 HP 並重置連擊）！</span>
       <span id="speechEngineStatus" class="text-slate-500 font-mono"></span>
     </div>
 
@@ -243,7 +366,7 @@
       <span id="alertMsgText">不是合法的英文單字！</span>
     </div>
 
-    <!-- 冷卻池（支援點擊單字卡片發音與多義中文講解） -->
+    <!-- 冷卻池 -->
     <div class="mt-2 pt-2 border-t border-slate-800/80">
       <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
         <span class="flex items-center gap-1 font-bold">
@@ -257,21 +380,20 @@
       </div>
     </div>
 
-    <!-- 點擊冷卻字彈出的多義中文詳解卡片 (Multi-Meaning Word Inspector) -->
+    <!-- 多義中文詳解卡片 -->
     <div id="wordDetailCard" class="mt-2.5 p-3.5 rounded-xl bg-slate-950 border border-slate-700/90 hidden transition-all shadow-lg">
       <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800/80">
         <div class="flex items-center gap-2 flex-wrap">
           <span id="detailWordText" class="text-base sm:text-lg font-black font-mono text-cyan-300">word</span>
           <span id="detailElementBadge" class="text-[10px] px-1.5 py-0.5 rounded font-bold bg-amber-950/60 border border-amber-500/40 text-amber-300">🔥 烈火</span>
           <span id="detailStatsText" class="text-[11px] font-mono text-slate-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">基礎攻: 25 / 護盾: 20</span>
-          <button id="detailAudioBtn" title="朗讀發音" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-xs rounded border border-slate-600 text-slate-200 transition-all flex items-center gap-1 cursor-pointer">
+          <button id="detailAudioBtn" type="button" title="朗讀發音" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-xs rounded border border-slate-600 text-slate-200 transition-all flex items-center gap-1 cursor-pointer">
             <span>🔊</span>
             <span>發音</span>
           </button>
         </div>
-        <button id="closeDetailBtn" class="text-slate-400 hover:text-white text-xs px-1.5 py-0.5 cursor-pointer">✕ 關閉</button>
+        <button id="closeDetailBtn" type="button" class="text-slate-400 hover:text-white text-xs px-1.5 py-0.5 cursor-pointer">✕ 關閉</button>
       </div>
-      <!-- 多重詞義條列清單容器 -->
       <div id="detailMeaningsList" class="space-y-1.5 text-xs max-h-40 overflow-y-auto pr-1">
         <div class="text-slate-400">正在分析多重詞性與中文釋義...</div>
       </div>
@@ -282,12 +404,236 @@
   <section class="w-full max-w-5xl mt-3 bg-slate-900/60 border border-slate-800 rounded-2xl p-3">
     <div class="text-xs font-bold text-slate-400 mb-1 flex items-center justify-between">
       <span>📜 戰鬥履歷 (Battle Log)</span>
-      <button id="clearLogBtn" class="text-[11px] text-slate-500 hover:text-slate-300 cursor-pointer">清除紀錄</button>
+      <button id="clearLogBtn" type="button" class="text-[11px] text-slate-500 hover:text-slate-300 cursor-pointer">清除紀錄</button>
     </div>
     <div id="battleLog" class="h-28 overflow-y-auto space-y-1 font-mono text-xs pr-1">
-      <div class="text-slate-400">✨ 無限語靈擂台開啟！出招成功時系統將自動朗讀單字發音，點擊冷卻字可查看完整多義中文詳解！</div>
+      <div class="text-amber-300 font-bold">⚡ 即時蓄力對戰已就緒！點擊「▶️ 開始戰鬥」或按 Enter 啟動戰鬥！</div>
     </div>
   </section>
+
+  <!-- ============================================================
+       結算與登錄排行榜 Modal 視窗
+  ============================================================ -->
+  <div id="victoryModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 hidden">
+    <div class="bg-slate-900 border-2 border-amber-500/60 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden">
+      <div class="p-4 bg-gradient-to-r from-amber-950/80 via-slate-900 to-purple-950/80 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🏆</span>
+          <div>
+            <h2 id="endModalTitle" class="text-base sm:text-lg font-black text-amber-300">戰局結算：榮耀登榜！</h2>
+            <p id="endModalSubtitle" class="text-[11px] text-slate-400">記錄您的對戰耗時與詠唱單字庫</p>
+          </div>
+        </div>
+        <button id="closeVictoryBtn" type="button" class="text-slate-400 hover:text-white text-xl px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3 text-xs">
+        <!-- 戰績摘要卡 -->
+        <div class="grid grid-cols-3 gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800 text-center">
+          <div>
+            <div class="text-slate-500 mb-0.5">耗時 / 存活</div>
+            <div id="endTimeStat" class="font-mono font-black text-base text-cyan-300">00:00</div>
+          </div>
+          <div>
+            <div class="text-slate-500 mb-0.5" id="endScoreLabel">擊敗波數</div>
+            <div id="endKillsStat" class="font-mono font-black text-base text-amber-300">1 勝</div>
+          </div>
+          <div>
+            <div class="text-slate-500 mb-0.5">累積總傷害</div>
+            <div id="endDamageStat" class="font-mono font-black text-base text-rose-400">0</div>
+          </div>
+        </div>
+
+        <!-- 本局玩家使用的所有單字 -->
+        <div>
+          <div class="flex items-center justify-between text-slate-400 font-bold mb-1">
+            <span>📖 本局玩家詠唱單字 (<span id="endWordCount">0</span> 個)：</span>
+            <span class="text-[10px] text-slate-500">點擊單字可朗讀發音</span>
+          </div>
+          <div id="endWordsList" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-2 bg-slate-950/80 rounded-xl border border-slate-800">
+            <span class="text-slate-500 italic">無使用單字</span>
+          </div>
+        </div>
+
+        <!-- 登錄排行榜輸入區 -->
+        <div id="recordSubmitBox" class="pt-2 border-t border-slate-800">
+          <label class="block text-amber-300 font-bold mb-1.5">輸入玩家暱稱登錄對 AI 排行榜：</label>
+          <div class="flex gap-2">
+            <input id="playerNameInput" type="text" maxlength="16" placeholder="輸入您的勇者稱號 (例: 蒼藍魔導士)" class="flex-1 bg-slate-950 border border-amber-500/50 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-amber-400" />
+            <button id="saveRecordBtn" type="button" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black rounded-xl shadow-md active:scale-95 transition-all cursor-pointer shrink-0">
+              🏅 登錄排行榜
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 border-t border-slate-800 bg-slate-950/60 flex justify-between items-center">
+        <button id="viewBoardFromEndBtn" type="button" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold rounded-xl cursor-pointer">
+          查看完整排行榜
+        </button>
+        <button id="playAgainFromEndBtn" type="button" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl cursor-pointer">
+          🔄 再來一局
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       🏆 對 AI 排行榜 Modal 視窗
+  ============================================================ -->
+  <div id="leaderboardModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 hidden">
+    <div class="bg-slate-900 border border-amber-500/40 w-full max-w-3xl rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🏆</span>
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-amber-300">語源殿堂：對 AI 榮耀排行榜</h2>
+            <p class="text-[11px] text-slate-400">記錄對戰時間、無盡擊破波數與所有詠唱單字（點擊單字可發音）</p>
+          </div>
+        </div>
+        <button id="closeLeaderboardBtn" type="button" class="text-slate-400 hover:text-white text-xl px-2 cursor-pointer">✕</button>
+      </div>
+
+      <!-- 排行榜篩選標籤 -->
+      <div class="p-3 bg-slate-950/40 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex gap-1.5">
+          <button type="button" class="lb-filter-btn px-3 py-1 rounded-lg font-bold bg-amber-600 text-white cursor-pointer" data-filter="all">全部紀錄</button>
+          <button type="button" class="lb-filter-btn px-3 py-1 rounded-lg font-bold bg-slate-800 text-slate-300 hover:text-white cursor-pointer" data-filter="endless">♾️ 無盡模式</button>
+          <button type="button" class="lb-filter-btn px-3 py-1 rounded-lg font-bold bg-slate-800 text-slate-300 hover:text-white cursor-pointer" data-filter="standard">⚔️ 一般對戰</button>
+        </div>
+        <button id="clearLeaderboardBtn" type="button" class="text-[11px] text-rose-400 hover:underline cursor-pointer">清除全部紀錄</button>
+      </div>
+
+      <!-- 排行榜列表內容 -->
+      <div id="leaderboardList" class="p-4 flex-1 overflow-y-auto space-y-2.5 text-xs">
+        <div class="text-slate-500 text-center py-8 italic">尚無對戰紀錄，快去擊敗 AI 留下您的傳說吧！</div>
+      </div>
+
+      <div class="p-3 border-t border-slate-800 bg-slate-950/60 flex justify-end">
+        <button id="closeLeaderboardFooterBtn" type="button" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl cursor-pointer">
+          關閉視窗
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       ⚙️ 自定義戰鬥設定 Modal 視窗 (含總遊戲時間設定)
+  ============================================================ -->
+  <div id="customModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 hidden">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">⚙️</span>
+          <h2 class="text-base font-bold text-white">自定義戰鬥規則與時間設定</h2>
+        </div>
+        <button id="closeCustomBtn" type="button" class="text-slate-400 hover:text-white text-xl px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3 text-xs overflow-y-auto">
+        <!-- 總遊戲時間設定區塊 -->
+        <div class="p-3 rounded-xl bg-cyan-950/30 border border-cyan-500/40">
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-cyan-300 font-bold flex items-center gap-1.5">
+              <span>⏱️</span>
+              <span>啟用總遊戲時間限制</span>
+            </label>
+            <input id="cfgGlobalTimerEnabled" type="checkbox" class="w-4 h-4 accent-cyan-500 cursor-pointer" />
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-400">總遊戲時間（無盡模式強制啟用）：</span>
+            <div class="flex items-center gap-1">
+              <input id="cfgGlobalTimeSec" type="number" min="15" max="600" step="5" value="60" class="w-20 bg-slate-950 border border-cyan-500/50 rounded-lg px-2 py-1 text-right text-sm font-mono font-bold text-cyan-300 focus:outline-none" />
+              <span class="text-slate-400 font-bold">秒</span>
+            </div>
+          </div>
+          <div class="flex gap-1.5 mt-2">
+            <button type="button" class="time-quick-btn px-2 py-0.5 bg-slate-800 hover:bg-slate-700 rounded text-[11px] text-cyan-300 cursor-pointer" data-sec="30">30秒</button>
+            <button type="button" class="time-quick-btn px-2 py-0.5 bg-slate-800 hover:bg-slate-700 rounded text-[11px] text-cyan-300 cursor-pointer" data-sec="60">60秒 (1分)</button>
+            <button type="button" class="time-quick-btn px-2 py-0.5 bg-slate-800 hover:bg-slate-700 rounded text-[11px] text-cyan-300 cursor-pointer" data-sec="120">120秒 (2分)</button>
+            <button type="button" class="time-quick-btn px-2 py-0.5 bg-slate-800 hover:bg-slate-700 rounded text-[11px] text-cyan-300 cursor-pointer" data-sec="180">180秒 (3分)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-400 font-bold mb-1">玩家 1 初始血量 (HP)</label>
+            <input id="cfgP1Hp" type="number" min="10" max="99999" value="100" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono font-bold text-cyan-300 focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label class="block text-slate-400 font-bold mb-1">對手 (AI / P2) 初始血量</label>
+            <input id="cfgP2Hp" type="number" min="10" max="99999" value="100" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono font-bold text-purple-300 focus:outline-none focus:border-purple-400" />
+          </div>
+        </div>
+
+        <!-- 即時模式 AI 出招間隔（滑桿 + 數字框雙向同步） -->
+        <div class="p-3 rounded-xl bg-slate-950/90 border border-amber-500/40">
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-amber-300 font-bold flex items-center gap-1">
+              <span>⚡</span>
+              <span>即時模式 AI 出招間隔 (ATB 蓄力秒數)</span>
+            </label>
+            <div class="flex items-center gap-1">
+              <input id="cfgAtbSec" type="number" min="0.5" max="30" step="0.5" value="5.5" class="w-20 bg-slate-900 border border-amber-500/50 rounded-lg px-2 py-1 text-right text-sm font-mono font-bold text-amber-300 focus:outline-none focus:border-amber-400" />
+              <span class="text-slate-400 font-bold">秒</span>
+            </div>
+          </div>
+          <input id="cfgAtbRange" type="range" min="0.5" max="30" step="0.5" value="5.5" class="w-full accent-amber-500 cursor-pointer" />
+          <div class="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
+            <span>0.5s (極限連發)</span>
+            <span>5.5s (標準)</span>
+            <span>15.0s</span>
+            <span>30.0s (慢速思考)</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-400 font-bold mb-1">玩家每次攻擊連擊增量</label>
+            <select id="cfgComboStep" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-sm font-bold text-emerald-300 focus:outline-none">
+              <option value="0">0 (無連擊加成)</option>
+              <option value="0.1">+0.1 / 擊 (標準)</option>
+              <option value="0.2">+0.2 / 擊 (進階)</option>
+              <option value="0.3">+0.3 / 擊 (魔王覺醒)</option>
+              <option value="0.5">+0.5 / 擊 (極限狂暴)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 font-bold mb-1">回合制單回合限時秒數</label>
+            <input id="cfgTurnTime" type="number" min="5" max="120" value="15" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono font-bold text-slate-200 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-800">
+          <span class="block text-slate-400 mb-1.5">快速套用戰鬥預設模板：</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" class="cfg-preset-btn px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 border border-rose-500/30 rounded-lg text-rose-300 font-bold cursor-pointer text-left flex items-center justify-between" data-p1="150" data-p2="300" data-atb="2.0" data-combo="0.3">
+              <span>🔥 極速狂暴</span>
+              <span class="font-mono text-[11px] bg-slate-950 px-1.5 py-0.5 rounded">2.0s</span>
+            </button>
+            <button type="button" class="cfg-preset-btn px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 border border-amber-500/30 rounded-lg text-amber-300 font-bold cursor-pointer text-left flex items-center justify-between" data-p1="100" data-p2="1000" data-atb="4.2" data-combo="0.3">
+              <span>👑 高階魔王</span>
+              <span class="font-mono text-[11px] bg-slate-950 px-1.5 py-0.5 rounded">4.2s</span>
+            </button>
+            <button type="button" class="cfg-preset-btn px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-slate-200 font-bold cursor-pointer text-left flex items-center justify-between" data-p1="100" data-p2="100" data-atb="5.5" data-combo="0">
+              <span>⚔️ 標準對決</span>
+              <span class="font-mono text-[11px] bg-slate-950 px-1.5 py-0.5 rounded">5.5s</span>
+            </button>
+            <button type="button" class="cfg-preset-btn px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 border border-emerald-500/30 rounded-lg text-emerald-300 font-bold cursor-pointer text-left flex items-center justify-between" data-p1="100" data-p2="150" data-atb="10.0" data-combo="0.1">
+              <span>🌱 教學練習</span>
+              <span class="font-mono text-[11px] bg-slate-950 px-1.5 py-0.5 rounded">10.0s</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 border-t border-slate-800 bg-slate-950/60 flex justify-end gap-2">
+        <button id="applyCustomBtn" type="button" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition-all cursor-pointer">
+          套用設定並開始新對局
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script>
     /* ============================================================
@@ -357,6 +703,44 @@
           osc.stop(now + 0.2);
         } catch (e) {}
       }
+      playTick() {
+        this.init();
+        try {
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } catch (e) {}
+      }
+      playWaveClear() {
+        const notes = [329.6, 440.0, 523.3, 659.2];
+        notes.forEach((freq, idx) => {
+          setTimeout(() => {
+            this.init();
+            try {
+              if (!this.ctx) return;
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+              gain.gain.setValueAtTime(0.14, this.ctx.currentTime);
+              gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.22);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start();
+              osc.stop(this.ctx.currentTime + 0.22);
+            } catch (e) {}
+          }, idx * 80);
+        });
+      }
       playVictory() {
         const notes = [261.6, 329.6, 392.0, 523.3, 659.2];
         notes.forEach((freq, idx) => {
@@ -382,255 +766,114 @@
     const sfx = new SoundFX();
 
     /* ============================================================
-       1. 權威完整英文大辭典模組 + 多義繁體中文對照庫
+       1. 權威英語大辭典白名單模組（徹底杜絕亂碼）
     ============================================================ */
     const FULL_LEXICON = new Set();
 
-    // 內建精準多義詞庫：每個單字對應一組 [{ pos: '詞性', def: '中文多重釋義' }]
     const ZH_MULTI_DICT = new Map([
-      ["strike", [
-        { pos: "動詞 (v.)", def: "打擊、襲擊、敲擊；（疾病、災難等）突然襲來；罷工" },
-        { pos: "名詞 (n.)", def: "罷工；軍事攻擊、空襲；（棒球）好球；（保齡球）全倒" }
-      ]],
-      ["shield", [
-        { pos: "名詞 (n.)", def: "盾牌、護盾；防護物、保護人；盾形獎章" },
-        { pos: "動詞 (v.)", def: "保護、庇護、遮擋（使免受傷害或危險）" }
-      ]],
-      ["charge", [
-        { pos: "動詞 (v.)", def: "衝鋒、猛攻；收費、索價；指控、控告；為（電池）充電" },
-        { pos: "名詞 (n.)", def: "費用、價錢；指控、罪名；掌管、照料；電荷、蓄電量" }
-      ]],
-      ["light", [
-        { pos: "名詞 (n.)", def: "光、光線、光源；電燈；啟發、洞察力" },
-        { pos: "形容詞 (adj.)", def: "明亮的；輕的、輕便的；淡色的；輕鬆的" },
-        { pos: "動詞 (v.)", def: "點燃、照亮" }
-      ]],
-      ["spell", [
-        { pos: "動詞 (v.)", def: "拼寫、拼出；招致、意味著（某種後果）" },
-        { pos: "名詞 (n.)", def: "咒語、符咒、魔力；魅力；一段時間、一陣子" }
-      ]],
-      ["power", [
-        { pos: "名詞 (n.)", def: "力量、能力；權力、政權；電力、動力；強國" },
-        { pos: "動詞 (v.)", def: "驅動、為...提供動力" }
-      ]],
-      ["spark", [
-        { pos: "名詞 (n.)", def: "火花、火星；電火花；一絲（靈感、希望或生氣）" },
-        { pos: "動詞 (v.)", def: "引發、觸發（爭論或行動）；發出火花" }
-      ]],
-      ["wave", [
-        { pos: "名詞 (n.)", def: "波浪、海浪；（光、聲、熱等的）波；揮手；一陣（情緒或活動）" },
-        { pos: "動詞 (v.)", def: "揮手示意；揮舞；飄揚、起伏" }
-      ]],
-      ["dragon", [
-        { pos: "名詞 (n.)", def: "巨龍、神龍（西方神話中會噴火的巨型有翼生物）；嚴厲兇悍的人" }
-      ]],
-      ["phoenix", [
-        { pos: "名詞 (n.)", def: "鳳凰、不死鳥（神話中浴火重生的神鳥，象徵重生與永恆）" }
-      ]],
-      ["magic", [
-        { pos: "名詞 (n.)", def: "魔法、巫術；魔術、戲法；不可思議的魅力" },
-        { pos: "形容詞 (adj.)", def: "有魔力的、神奇的、迷人的" }
-      ]],
-      ["sanctuary", [
-        { pos: "名詞 (n.)", def: "聖殿、聖所；庇護所、避難所；野生動物保護區" }
-      ]],
-      ["tempest", [
-        { pos: "名詞 (n.)", def: "暴風雨、狂風暴雨；（情緒或社會的）劇烈動盪、騷動" }
-      ]],
-      ["voltage", [
-        { pos: "名詞 (n.)", def: "電壓、伏特數" }
-      ]],
-      ["blizzard", [
-        { pos: "名詞 (n.)", def: "暴風雪、大風雪；（比喻）大量湧現的事物" }
-      ]],
-      ["plasma", [
-        { pos: "名詞 (n.)", def: "電漿、等離子體（物質的第四態）；血漿" }
-      ]],
-      ["glacier", [
-        { pos: "名詞 (n.)", def: "冰川、冰河" }
-      ]],
-      ["inferno", [
-        { pos: "名詞 (n.)", def: "地獄、陰間；熊熊烈火、火海" }
-      ]],
-      ["guardian", [
-        { pos: "名詞 (n.)", def: "守護者、保護者；法律上的監護人" }
-      ]],
-      ["absolute", [
-        { pos: "形容詞 (adj.)", def: "絕對的、完全的；純粹的；專制的、不受限制的" },
-        { pos: "名詞 (n.)", def: "絕對事物、永恆不變的原理" }
-      ]],
-      ["lightning", [
-        { pos: "名詞 (n.)", def: "閃電、電光" },
-        { pos: "形容詞 (adj.)", def: "閃電般的、極快速的" }
-      ]],
-      ["thunder", [
-        { pos: "名詞 (n.)", def: "雷、雷聲；轟隆聲" },
-        { pos: "動詞 (v.)", def: "打雷；發出雷鳴般的巨響；怒喝" }
-      ]],
-      ["crystal", [
-        { pos: "名詞 (n.)", def: "水晶、石英；結晶體；高檔水晶玻璃器皿" },
-        { pos: "形容詞 (adj.)", def: "水晶般的、清澈透明的" }
-      ]],
-      ["diamond", [
-        { pos: "名詞 (n.)", def: "鑽石、金剛石；菱形；（撲克牌的）方塊；棒球場內野" }
-      ]],
-      ["warrior", [
-        { pos: "名詞 (n.)", def: "戰士、武士、勇士" }
-      ]],
-      ["champion", [
-        { pos: "名詞 (n.)", def: "冠軍、優勝者；捍衛者、擁護者" },
-        { pos: "動詞 (v.)", def: "為...而戰、公開支持、捍衛" }
-      ]],
-      ["shadow", [
-        { pos: "名詞 (n.)", def: "影子、陰影；暗處；微弱的跡象；跟蹤者" },
-        { pos: "動詞 (v.)", def: "跟蹤、尾隨；遮蔽、使蒙上陰影" }
-      ]],
-      ["knight", [
-        { pos: "名詞 (n.)", def: "（中世紀的）騎士、武士；爵士；（西洋棋中的）馬" },
-        { pos: "動詞 (v.)", def: "冊封...為爵士" }
-      ]],
-      ["blade", [
-        { pos: "名詞 (n.)", def: "刀刃、刀鋒；葉片；螺旋槳葉片；冰刀" }
-      ]],
-      ["legend", [
-        { pos: "名詞 (n.)", def: "傳說、傳奇故事；傳奇人物；地圖圖例、銘文" }
-      ]],
-      ["miracle", [
-        { pos: "名詞 (n.)", def: "奇蹟、神蹟；令人驚奇的人或事物" }
-      ]],
-      ["divine", [
-        { pos: "形容詞 (adj.)", def: "神聖的、神的；非凡的、極美的" },
-        { pos: "動詞 (v.)", def: "占卜、預言；憑直覺猜測" }
-      ]],
-      ["energy", [
-        { pos: "名詞 (n.)", def: "能量、能源；精力、活力、幹勁" }
-      ]],
-      ["galaxy", [
-        { pos: "名詞 (n.)", def: "星系、銀河系（the Galaxy）；一群顯赫傑出的人" }
-      ]],
-      ["universe", [
-        { pos: "名詞 (n.)", def: "宇宙、天地萬物；全世界、全人類；領域" }
-      ]],
-      ["eternal", [
-        { pos: "形容詞 (adj.)", def: "永恆的、不朽的；無休止的、沒完沒了的" }
-      ]],
-      ["infinite", [
-        { pos: "形容詞 (adj.)", def: "無限的、無窮的；極大的、數不盡的" }
-      ]],
-      ["victory", [
-        { pos: "名詞 (n.)", def: "勝利、成功、戰勝" }
-      ]],
-      ["triumph", [
-        { pos: "名詞 (n.)", def: "凱旋、巨大勝利、偉大成就；狂喜" },
-        { pos: "動詞 (v.)", def: "戰勝、獲得勝利、成功" }
-      ]],
-      ["conquer", [
-        { pos: "動詞 (v.)", def: "征服、攻克（領土或敵人）；克服（恐懼、困難）" }
-      ]],
-      ["pierce", [
-        { pos: "動詞 (v.)", def: "刺穿、穿透、扎破；（光線、聲音等）穿過；洞悉" }
-      ]],
-      ["wisdom", [
-        { pos: "名詞 (n.)", def: "智慧、才智；明智、精明；古訓、名言" }
-      ]],
-      ["courage", [
-        { pos: "名詞 (n.)", def: "勇氣、膽量、無畏精神" }
-      ]],
-      ["integrity", [
-        { pos: "名詞 (n.)", def: "正直、誠信、節操；完整、完好無損" }
-      ]],
-      ["discipline", [
-        { pos: "名詞 (n.)", def: "紀律、風紀；自律、自制力；學科、訓練方法" },
-        { pos: "動詞 (v.)", def: "訓練、管教；懲罰、處分" }
-      ]],
-      ["challenge", [
-        { pos: "名詞 (n.)", def: "挑戰、艱鉅任務；質疑、異議" },
-        { pos: "動詞 (v.)", def: "向...挑戰；對...表示懷疑" }
-      ]],
-      ["knowledge", [
-        { pos: "名詞 (n.)", def: "知識、學問；知曉、了解" }
-      ]],
-      ["creativity", [
-        { pos: "名詞 (n.)", def: "創造力、創意、獨創性" }
-      ]],
-      ["harmony", [
-        { pos: "名詞 (n.)", def: "和諧、融洽、協調；（音樂的）和聲" }
-      ]],
-      ["resilience", [
-        { pos: "名詞 (n.)", def: "韌性、復原力（從挫折中快速恢復的能力）；（物體的）彈性" }
-      ]],
-      ["inspiration", [
-        { pos: "名詞 (n.)", def: "靈感；啟發、鼓舞人心的人或事物；吸氣" }
-      ]],
-      ["serendipity", [
-        { pos: "名詞 (n.)", def: "意外發現珍奇或美好事物的運氣、機緣巧合" }
-      ]],
-      ["photosynthesis", [
-        { pos: "名詞 (n.)", def: "光合作用（綠色植物利用光能將二氧化碳和水轉化為有機物的過程）" }
-      ]],
-      ["renaissance", [
-        { pos: "名詞 (n.)", def: "文藝復興（歐洲14至16世紀的文化運動）；復興、新生" }
-      ]],
-      ["quintessential", [
-        { pos: "形容詞 (adj.)", def: "精髓的、典型的、最純粹本質的" }
-      ]],
-      ["phenomenon", [
-        { pos: "名詞 (n.)", def: "現象（自然或社會現象）；奇蹟、非凡的人或事物" }
-      ]],
-      ["extraordinary", [
-        { pos: "形容詞 (adj.)", def: "非凡的、卓越的；特別的、意想不到的；臨時的" }
-      ]],
-      ["equilibrium", [
-        { pos: "名詞 (n.)", def: "平衡、均衡（物理或經濟狀態）；內心的平靜、鎮定" }
-      ]],
-      ["breakthrough", [
-        { pos: "名詞 (n.)", def: "突破、重大進展、重要發現" }
-      ]],
-      ["crystallize", [
-        { pos: "動詞 (v.)", def: "使結晶；使（想法、計畫等）具體化、明確化" }
-      ]],
-      ["thunderbolt", [
-        { pos: "名詞 (n.)", def: "霹靂、閃電；晴天霹靂（突如其來的驚人消息）" }
-      ]],
-      ["water", [
-        { pos: "名詞 (n.)", def: "水、水域、海水" },
-        { pos: "動詞 (v.)", def: "給...澆水、灌溉；流口水、流淚" }
-      ]],
-      ["time", [
-        { pos: "名詞 (n.)", def: "時間、光陰；次數、倍數；時代、時期" },
-        { pos: "動詞 (v.)", def: "為...計時、測定時間；選擇...的時機" }
-      ]],
-      ["peace", [
-        { pos: "名詞 (n.)", def: "和平、太平；平靜、安寧、和睦" }
-      ]],
-      ["dream", [
-        { pos: "名詞 (n.)", def: "夢、夢境；夢想、理想" },
-        { pos: "動詞 (v.)", def: "做夢；夢想、渴望" }
-      ]],
-      ["heart", [
-        { pos: "名詞 (n.)", def: "心臟；內心、心靈；中心、核心；勇氣" }
-      ]]
+      ["strike", [{ pos: "動詞 (v.)", def: "打擊、襲擊、敲擊；罷工" }, { pos: "名詞 (n.)", def: "罷工；軍事攻擊；（棒球）好球" }]],
+      ["shield", [{ pos: "名詞 (n.)", def: "盾牌、護盾、防護物" }, { pos: "動詞 (v.)", def: "保護、庇護、遮擋" }]],
+      ["charge", [{ pos: "動詞 (v.)", def: "衝鋒、猛攻；收費；指控；充電" }, { pos: "名詞 (n.)", def: "費用；指控；掌管；電荷" }]],
+      ["light", [{ pos: "名詞 (n.)", def: "光、光線、光源" }, { pos: "形容詞 (adj.)", def: "明亮的；輕的；淡色的" }, { pos: "動詞 (v.)", def: "點燃、照亮" }]],
+      ["spell", [{ pos: "動詞 (v.)", def: "拼寫、拼出；招致" }, { pos: "名詞 (n.)", def: "咒語、符咒、魔力；一段時間" }]],
+      ["power", [{ pos: "名詞 (n.)", def: "力量、能力；權力；電力" }, { pos: "動詞 (v.)", def: "驅動、為...提供動力" }]],
+      ["spark", [{ pos: "名詞 (n.)", def: "火花、火星；電火花" }, { pos: "動詞 (v.)", def: "引發、觸發；發出火花" }]],
+      ["wave", [{ pos: "名詞 (n.)", def: "波浪、海浪；揮手" }, { pos: "動詞 (v.)", def: "揮手示意；揮舞" }]],
+      ["dragon", [{ pos: "名詞 (n.)", def: "巨龍、神龍（西方神話中會噴火的巨型有翼生物）" }]],
+      ["phoenix", [{ pos: "名詞 (n.)", def: "鳳凰、不死鳥（浴火重生的神鳥，象徵重生與永恆）" }]],
+      ["magic", [{ pos: "名詞 (n.)", def: "魔法、巫術、魔術" }, { pos: "形容詞 (adj.)", def: "有魔力的、神奇的" }]],
+      ["sanctuary", [{ pos: "名詞 (n.)", def: "聖殿、聖所；庇護所、避難所" }]],
+      ["tempest", [{ pos: "名詞 (n.)", def: "暴風雨、狂風暴雨；劇烈動盪" }]],
+      ["voltage", [{ pos: "名詞 (n.)", def: "電壓、伏特數" }]],
+      ["blizzard", [{ pos: "名詞 (n.)", def: "暴風雪、大風雪" }]],
+      ["plasma", [{ pos: "名詞 (n.)", def: "電漿、等離子體；血漿" }]],
+      ["glacier", [{ pos: "名詞 (n.)", def: "冰川、冰河" }]],
+      ["inferno", [{ pos: "名詞 (n.)", def: "地獄、陰間；熊熊烈火、火海" }]],
+      ["guardian", [{ pos: "名詞 (n.)", def: "守護者、保護者；監護人" }]],
+      ["absolute", [{ pos: "形容詞 (adj.)", def: "絕對的、完全的、純粹的" }]],
+      ["lightning", [{ pos: "名詞 (n.)", def: "閃電、電光" }, { pos: "形容詞 (adj.)", def: "閃電般的、極快速的" }]],
+      ["thunder", [{ pos: "名詞 (n.)", def: "雷、雷聲" }, { pos: "動詞 (v.)", def: "打雷；發出雷鳴般的巨響" }]],
+      ["crystal", [{ pos: "名詞 (n.)", def: "水晶、石英；結晶體" }, { pos: "形容詞 (adj.)", def: "水晶般的、清澈透明的" }]],
+      ["diamond", [{ pos: "名詞 (n.)", def: "鑽石、金剛石；菱形" }]],
+      ["warrior", [{ pos: "名詞 (n.)", def: "戰士、武士、勇士" }]],
+      ["champion", [{ pos: "名詞 (n.)", def: "冠軍、優勝者；捍衛者" }, { pos: "動詞 (v.)", def: "為...而戰、公開支持" }]],
+      ["shadow", [{ pos: "名詞 (n.)", def: "影子、陰影；暗處" }, { pos: "動詞 (v.)", def: "跟蹤、尾隨；遮蔽" }]],
+      ["knight", [{ pos: "名詞 (n.)", def: "騎士、武士；爵士" }]],
+      ["blade", [{ pos: "名詞 (n.)", def: "刀刃、刀鋒；葉片" }]],
+      ["legend", [{ pos: "名詞 (n.)", def: "傳說、傳奇故事；傳奇人物" }]],
+      ["miracle", [{ pos: "名詞 (n.)", def: "奇蹟、神蹟" }]],
+      ["divine", [{ pos: "形容詞 (adj.)", def: "神聖的、神的；非凡的" }]],
+      ["energy", [{ pos: "名詞 (n.)", def: "能量、能源；精力、活力" }]],
+      ["galaxy", [{ pos: "名詞 (n.)", def: "星系、銀河系" }]],
+      ["universe", [{ pos: "名詞 (n.)", def: "宇宙、天地萬物；全世界" }]],
+      ["eternal", [{ pos: "形容詞 (adj.)", def: "永恆的、不朽的" }]],
+      ["infinite", [{ pos: "形容詞 (adj.)", def: "無限的、無窮的" }]],
+      ["victory", [{ pos: "名詞 (n.)", def: "勝利、成功、戰勝" }]],
+      ["triumph", [{ pos: "名詞 (n.)", def: "凱旋、巨大勝利" }, { pos: "動詞 (v.)", def: "戰勝、獲得勝利" }]],
+      ["conquer", [{ pos: "動詞 (v.)", def: "征服、攻克；克服" }]],
+      ["pierce", [{ pos: "動詞 (v.)", def: "刺穿、穿透、扎破" }]],
+      ["wisdom", [{ pos: "名詞 (n.)", def: "智慧、才智、明智" }]],
+      ["courage", [{ pos: "名詞 (n.)", def: "勇氣、膽量、無畏精神" }]],
+      ["integrity", [{ pos: "名詞 (n.)", def: "正直、誠信；完整性" }]],
+      ["discipline", [{ pos: "名詞 (n.)", def: "紀律、自律；學科" }, { pos: "動詞 (v.)", def: "訓練、管教" }]],
+      ["challenge", [{ pos: "名詞 (n.)", def: "挑戰、艱鉅任務" }, { pos: "動詞 (v.)", def: "向...挑戰" }]],
+      ["knowledge", [{ pos: "名詞 (n.)", def: "知識、學問、了解" }]],
+      ["creativity", [{ pos: "名詞 (n.)", def: "創造力、創意" }]],
+      ["harmony", [{ pos: "名詞 (n.)", def: "和諧、融洽、協調" }]],
+      ["resilience", [{ pos: "名詞 (n.)", def: "韌性、復原力、彈性" }]],
+      ["inspiration", [{ pos: "名詞 (n.)", def: "靈感；啟發" }]],
+      ["serendipity", [{ pos: "名詞 (n.)", def: "意外發現珍奇或美好事物的運氣、機緣巧合" }]],
+      ["photosynthesis", [{ pos: "名詞 (n.)", def: "光合作用" }]],
+      ["renaissance", [{ pos: "名詞 (n.)", def: "文藝復興；復興、新生" }]],
+      ["quintessential", [{ pos: "形容詞 (adj.)", def: "精髓的、典型的、最純粹的" }]],
+      ["phenomenon", [{ pos: "名詞 (n.)", def: "現象；奇蹟、非凡的人事物" }]],
+      ["extraordinary", [{ pos: "形容詞 (adj.)", def: "非凡的、卓越的、特別的" }]],
+      ["equilibrium", [{ pos: "名詞 (n.)", def: "平衡、均衡；內心的平靜" }]],
+      ["breakthrough", [{ pos: "名詞 (n.)", def: "突破、重大進展" }]],
+      ["crystallize", [{ pos: "動詞 (v.)", def: "使結晶；使具體化" }]],
+      ["thunderbolt", [{ pos: "名詞 (n.)", def: "霹靂、閃電" }]],
+      ["water", [{ pos: "名詞 (n.)", def: "水、水域" }, { pos: "動詞 (v.)", def: "澆水、灌溉" }]],
+      ["time", [{ pos: "名詞 (n.)", def: "時間、光陰；次數" }, { pos: "動詞 (v.)", def: "計時" }]],
+      ["peace", [{ pos: "名詞 (n.)", def: "和平、平靜、安寧" }]],
+      ["dream", [{ pos: "名詞 (n.)", def: "夢、夢想" }, { pos: "動詞 (v.)", def: "做夢、夢想" }]],
+      ["heart", [{ pos: "名詞 (n.)", def: "心臟、內心、核心" }]]
     ]);
 
+    const CORE_BUILTIN_WORDS = [
+      ...ZH_MULTI_DICT.keys(),
+      "able","about","above","accept","across","act","action","active","add","admire","advance","adventure","advice","affect","afraid","after","again","against","age","agree","ahead","air","alive","all","allow","almost","alone","along","already","also","always","amazing","among","amount","ancient","angel","anger","angle","animal","answer","anxiety","any","appear","apple","apply","area","argue","arm","army","around","arrive","art","article","artist","ask","attack","attempt","attention","attitude","attract","audience","author","autumn","available","avoid","awake","award","aware","away","awesome",
+      "baby","back","bad","bag","balance","ball","band","bank","bar","base","basic","battle","beach","bear","beat","beauty","because","become","before","begin","behind","believe","below","benefit","best","better","between","beyond","big","bird","birth","black","bless","blind","block","blood","blue","board","boat","body","book","born","both","bottom","box","boy","brain","branch","brave","break","breath","bridge","bright","bring","brother","build","burn","business","busy","buy",
+      "calm","camera","camp","can","capital","captain","car","card","care","career","carry","case","castle","cat","catch","cause","celebrate","center","century","certain","chain","chair","chance","change","character","check","cheer","child","choice","choose","church","circle","city","claim","class","clean","clear","climb","clock","close","cloud","coach","coast","cold","collect","color","combine","come","comfort","command","common","community","company","compare","complete","complex","concept","concern","condition","confidence","conflict","connect","consider","control","cook","cool","copy","core","corner","correct","cost","could","count","country","couple","course","court","cover","create","credit","crime","crisis","cross","crowd","crucial","culture","cure","current","custom","cut",
+      "daily","damage","dance","danger","dark","data","date","daughter","day","dead","deal","death","debate","decide","decision","deep","defend","defense","define","degree","delay","deliver","demand","deny","depend","describe","desert","design","desire","destroy","detail","determine","develop","device","die","difference","different","difficult","direct","discover","discuss","disease","distance","divide","doctor","dog","door","double","doubt","down","draw","dress","drink","drive","drop","dry","during","dust","duty",
+      "each","early","earth","east","easy","eat","edge","education","effect","effort","eight","either","element","else","emotion","empire","employ","empty","enable","end","enemy","engage","engine","enjoy","enough","enter","entire","environment","equal","escape","especially","essential","establish","even","evening","event","ever","every","evidence","evil","exact","example","excellent","except","exchange","excite","exercise","exist","expect","experience","explain","express","extend","eye",
+      "face","fact","factor","fail","fair","faith","fall","false","family","famous","far","farm","fast","father","fear","feature","feel","few","field","fight","figure","fill","film","final","find","fine","finger","finish","fire","firm","first","fish","five","fix","flame","flash","flight","floor","flow","flower","fly","focus","follow","food","foot","for","force","forest","forget","form","former","forward","four","free","fresh","friend","from","front","fruit","full","fun","function",
+      "gain","game","garden","gate","gather","general","generation","gentle","get","gift","girl","give","glass","global","glory","goal","god","gold","good","govern","grace","grade","grand","grant","grass","great","green","ground","group","grow","growth","guard","guess","guest","guide",
+      "habit","hair","half","hall","hand","handle","happen","happy","hard","harm","hate","have","head","health","hear","heat","heavy","help","here","hero","hide","high","hill","history","hit","hold","hole","holy","home","honest","honor","hope","horse","hospital","host","hot","hour","house","how","huge","human","humor","hundred","hunt","hurry","hurt",
+      "ice","idea","identify","image","imagine","impact","important","improve","include","increase","indeed","independent","indicate","individual","industry","influence","inform","inside","instead","interest","into","introduce","invent","invest","invite","iron","island","issue","item",
+      "job","join","journey","joy","judge","jump","just","keep","key","kill","kind","king","kitchen","knee","know","lack","lady","lake","land","language","large","last","late","laugh","law","layer","lead","leader","learn","least","leave","left","leg","less","let","letter","level","lie","life","lift","like","limit","line","link","list","listen","little","live","local","lock","long","look","lord","lose","loss","love","low","luck",
+      "machine","main","maintain","major","make","man","manage","many","map","mark","market","marry","master","match","material","matter","may","maybe","mean","measure","media","medical","meet","member","memory","mental","mention","message","metal","method","middle","might","mind","minute","miss","mission","mistake","mix","model","modern","moment","money","month","moon","moral","more","morning","most","mother","motion","mountain","move","much","music","must",
+      "name","nation","natural","near","necessary","need","network","never","new","news","next","nice","night","nine","noble","noise","none","normal","north","note","nothing","notice","now","number","object","observe","obtain","obvious","occur","ocean","offer","office","often","oil","old","once","one","only","open","operate","opinion","opportunity","oppose","option","order","ordinary","organize","origin","other","out","outside","over","own",
+      "page","pain","paint","pair","paper","parent","part","particular","party","pass","past","path","patient","pattern","pay","people","perfect","perform","perhaps","period","person","physical","pick","picture","piece","place","plan","plant","play","please","plenty","point","police","policy","political","poor","popular","position","positive","possible","post","practice","prepare","present","pressure","pretty","prevent","price","pride","prince","principle","print","private","probably","problem","process","produce","product","program","progress","project","promise","protect","proud","prove","provide","public","pull","purpose","push","put",
+      "quality","question","quick","quiet","quite","race","radio","rain","raise","range","rate","rather","reach","read","ready","real","reality","reason","receive","recent","recognize","record","red","reduce","reflect","regard","region","regular","relate","release","religion","remain","remember","remove","repeat","replace","report","represent","require","research","resource","respect","respond","rest","result","return","reveal","rich","ride","right","ring","rise","risk","river","road","rock","role","room","root","round","rule","run",
+      "safe","same","save","say","scale","scene","school","sea","search","season","seat","second","secret","section","secure","see","seek","seem","select","self","sell","send","sense","separate","series","serious","serve","service","set","seven","several","shape","share","sharp","short","should","shoulder","show","side","sight","sign","silence","silver","simple","since","sing","single","sister","sit","situation","six","size","skill","skin","sky","sleep","slow","small","smile","smoke","snow","social","society","soft","soil","soldier","solid","solution","solve","some","son","song","soon","sort","soul","sound","source","south","space","speak","special","specific","speech","speed","spend","spirit","spot","spread","spring","square","stage","stand","standard","star","start","state","station","stay","step","still","stock","stone","stop","store","storm","story","straight","strange","street","strength","strong","structure","student","study","style","subject","success","such","sudden","suffer","suggest","summer","sun","support","suppose","sure","surface","surprise","survive","sweet","sword","system",
+      "table","take","talk","tall","task","taste","teach","team","technology","tell","ten","tend","term","test","than","thank","that","their","them","then","theory","there","these","they","thing","think","third","this","those","though","thought","thousand","threat","three","through","throw","thus","together","tomorrow","tone","too","top","total","touch","toward","town","trade","tradition","train","travel","treat","tree","trial","trip","trouble","true","trust","truth","try","turn","twelve","twenty","two","type",
+      "under","understand","union","unit","unite","until","upon","use","usual","value","various","very","view","village","violence","visit","voice","wait","walk","wall","want","war","warm","warn","wash","watch","way","weak","wealth","weapon","wear","weather","week","weight","well","west","what","when","where","whether","which","while","white","who","whole","whose","why","wide","wife","wild","will","win","wind","window","wing","winter","wish","with","within","without","woman","wonder","wood","word","work","worry","worth","would","write","wrong","year","yellow","yes","yesterday","yet","young","youth","zero","zone"
+    ];
+
     const POS_ZH_MAP = {
-      noun: "名詞 (n.)",
-      verb: "動詞 (v.)",
-      adjective: "形容詞 (adj.)",
-      adverb: "副詞 (adv.)",
-      pronoun: "代名詞 (pron.)",
-      preposition: "介系詞 (prep.)",
-      conjunction: "連接詞 (conj.)",
-      interjection: "感嘆詞 (interj.)"
+      noun: "名詞 (n.)", verb: "動詞 (v.)", adjective: "形容詞 (adj.)", adverb: "副詞 (adv.)",
+      pronoun: "代名詞 (pron.)", preposition: "介系詞 (prep.)", conjunction: "連接詞 (conj.)", interjection: "感嘆詞 (interj.)"
     };
 
     const FALLBACK_WORDS = Array.from(ZH_MULTI_DICT.keys());
 
     async function loadFullDictionary() {
-      FALLBACK_WORDS.forEach(w => FULL_LEXICON.add(w.toLowerCase()));
-      
+      CORE_BUILTIN_WORDS.forEach(w => FULL_LEXICON.add(w.toLowerCase()));
+      document.getElementById('lexiconStatusBadge').textContent = `核心辭典已就緒 (${FULL_LEXICON.size} 字)，擴充載入中...`;
+
       try {
         const res = await fetch('https://cdn.jsdelivr.net/gh/dwyl/english-words@master/words_alpha.txt', {
-          signal: AbortSignal.timeout(4000)
+          signal: AbortSignal.timeout(5000)
         });
         if (res.ok) {
           const text = await res.text();
@@ -639,42 +882,24 @@
             const w = words[i].trim().toLowerCase();
             if (w.length >= 2) FULL_LEXICON.add(w);
           }
-          document.getElementById('lexiconStatusBadge').textContent = `全英語大辭典就緒 (${FULL_LEXICON.size} 字)`;
+          document.getElementById('lexiconStatusBadge').textContent = `全英語大辭典就緒 (${FULL_LEXICON.size.toLocaleString()} 字)`;
           return;
         }
       } catch (e) {}
 
-      document.getElementById('lexiconStatusBadge').textContent = '本地智能驗證引擎就緒';
-    }
-
-    function isValidEnglishPhonology(word) {
-      if (word.length < 2) return false;
-      if (!/^[a-z]+$/.test(word)) return false;
-      if (/[bcdfghjklmnpqrstvwxyz]{5,}/.test(word)) return false;
-      if (/[aeiou]{4,}/.test(word)) return false;
-      if (!/[aeiouy]/.test(word)) return false;
-
-      const spamPatterns = [
-        "asdf", "qwer", "zxcv", "hjkl", "yuio", "ghjk", "dfgh", "wert", "sdfg",
-        "aaaa", "bbbb", "cccc", "dddd", "ffff", "gggg", "hhhh", "jjjj", "kkkk",
-        "llll", "mmmm", "nnnn", "pppp", "qqqq", "rrrr", "ssss", "tttt", "wwww", "zzzz"
-      ];
-      for (const p of spamPatterns) {
-        if (word.includes(p)) return false;
-      }
-      return true;
+      document.getElementById('lexiconStatusBadge').textContent = `本地精選辭典就緒 (${FULL_LEXICON.size} 字)`;
     }
 
     function checkIsRealWord(word) {
-      const clean = word.toLowerCase().trim();
-      if (clean.length < 2) return false;
-      if (FULL_LEXICON.has(clean)) return true;
-      if (clean.endsWith('s') && FULL_LEXICON.has(clean.slice(0, -1))) return true;
-      if (clean.endsWith('es') && FULL_LEXICON.has(clean.slice(0, -2))) return true;
-      if (clean.endsWith('ed') && FULL_LEXICON.has(clean.slice(0, -2))) return true;
-      if (clean.endsWith('ing') && FULL_LEXICON.has(clean.slice(0, -3))) return true;
+      const clean = (word || '').toLowerCase().trim();
+      if (clean.length < 2 || !/^[a-z]+$/.test(clean)) return false;
 
-      if (FULL_LEXICON.size < 5000 && isValidEnglishPhonology(clean)) return true;
+      if (FULL_LEXICON.has(clean)) return true;
+      if (clean.endsWith('s') && clean.length > 3 && FULL_LEXICON.has(clean.slice(0, -1))) return true;
+      if (clean.endsWith('es') && clean.length > 4 && FULL_LEXICON.has(clean.slice(0, -2))) return true;
+      if (clean.endsWith('ed') && clean.length > 4 && FULL_LEXICON.has(clean.slice(0, -2))) return true;
+      if (clean.endsWith('ing') && clean.length > 5 && FULL_LEXICON.has(clean.slice(0, -3))) return true;
+
       return false;
     }
 
@@ -686,31 +911,131 @@
     };
 
     /* ============================================================
-       2. 遊戲狀態
+       2. 遊戲核心狀態與持久化排行榜
     ============================================================ */
+    const LEADERBOARD_KEY = 'word_duel_ai_leaderboard_v1';
+
     const state = {
-      mode: 'pve', 
+      battleSystem: 'realtime', // 'realtime' | 'turn'
+      rtRunning: false,
+      rtPaused: false,
+      mode: 'pve',              // 'pve' | 'endless' | 'pvp'
       aiDiff: 'normal',
       turn: 'p1',
       gameOver: false,
       isListening: false,
       autoTts: true,
+
+      // 總遊戲時間 (Global Match Timer)
+      globalTimerEnabled: false,
+      globalTimeLimit: 60,
+      globalTimeRemaining: 60,
+      matchElapsedSec: 0,
+      globalClockInterval: null,
+
+      // 無盡模式數據
+      endlessWave: 1,
+      endlessKills: 0,
+      totalPlayerDamage: 0,
+      playerUsedWords: [],      // 本局僅記錄 P1 使用過的單字
+
+      // 回合制單回合倒數計時
+      timerEnabled: false,
+      turnTimeLimit: 15,
+      timeLeft: 15,
+      countdownInterval: null,
+
+      // 即時對戰 AI ATB
       aiTimer: null,
+      atbInterval: null,
+      aiAtbProgress: 0,
+      aiAtbDuration: 5.5,
+
+      customConfig: {
+        active: false,
+        p1MaxHp: 100,
+        p2MaxHp: 100,
+        comboStep: 0.3,
+        atbSec: 5.5
+      },
+
+      lbFilter: 'all',
+      lastEndStats: null,
+      recordSaved: false,
+
       inspectingWord: null,
       p1: { hp: 100, maxHp: 100, shield: 0, combo: 1.0 },
       p2: { hp: 100, maxHp: 100, shield: 0, combo: 1.0 },
       usedWords: new Set()
     };
 
+    function isBossMode() {
+      return (state.mode === 'pve' || state.mode === 'endless') && state.aiDiff === 'hard';
+    }
+
+    function isGlobalTimedActive() {
+      return state.mode === 'endless' || state.globalTimerEnabled;
+    }
+
+    function getPlayerComboIncrement() {
+      if (state.customConfig.active) return state.customConfig.comboStep;
+      return isBossMode() ? 0.3 : 0;
+    }
+
+    function getAiAtbDuration() {
+      let base = 5.5;
+      if (state.customConfig.active) base = state.customConfig.atbSec;
+      else if (state.aiDiff === 'hard') base = 4.2;
+      else if (state.aiDiff === 'easy') base = 7.5;
+
+      // 無盡模式隨波數微幅加速 (每波減少 4%，最低不低於 1.5 秒)
+      if (state.mode === 'endless' && state.endlessWave > 1) {
+        base = Math.max(1.5, +(base * Math.pow(0.96, state.endlessWave - 1)).toFixed(1));
+      }
+      return base;
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
     const els = {
+      sysRealtimeBtn: document.getElementById('sysRealtimeBtn'),
+      sysTurnBtn: document.getElementById('sysTurnBtn'),
+      rtControlBtn: document.getElementById('rtControlBtn'),
+      rtControlIcon: document.getElementById('rtControlIcon'),
+      rtControlText: document.getElementById('rtControlText'),
+      rtStandbyBanner: document.getElementById('rtStandbyBanner'),
+      standbyBannerText: document.getElementById('standbyBannerText'),
+      bannerStartBtn: document.getElementById('bannerStartBtn'),
+
       modeAiBtn: document.getElementById('modeAiBtn'),
+      modeEndlessBtn: document.getElementById('modeEndlessBtn'),
       modePvpBtn: document.getElementById('modePvpBtn'),
       aiDiffWrapper: document.getElementById('aiDiffWrapper'),
       aiDifficulty: document.getElementById('aiDifficulty'),
+      timerToggleBtn: document.getElementById('timerToggleBtn'),
+      timerIcon: document.getElementById('timerIcon'),
+      timerToggleText: document.getElementById('timerToggleText'),
       autoTtsBtn: document.getElementById('autoTtsBtn'),
       autoTtsIcon: document.getElementById('autoTtsIcon'),
       autoTtsText: document.getElementById('autoTtsText'),
+      openLeaderboardBtn: document.getElementById('openLeaderboardBtn'),
+      openCustomBtn: document.getElementById('openCustomBtn'),
       restartBtn: document.getElementById('restartBtn'),
+
+      globalClockIcon: document.getElementById('globalClockIcon'),
+      globalClockLabel: document.getElementById('globalClockLabel'),
+      globalClockDisplay: document.getElementById('globalClockDisplay'),
+      globalTimerBadge: document.getElementById('globalTimerBadge'),
+      endlessWaveBox: document.getElementById('endlessWaveBox'),
+      waveNumVal: document.getElementById('waveNumVal'),
+      killsNumVal: document.getElementById('killsNumVal'),
+      totalDamageVal: document.getElementById('totalDamageVal'),
+      playerWordsCountVal: document.getElementById('playerWordsCountVal'),
 
       p1Card: document.getElementById('p1Card'),
       p2Card: document.getElementById('p2Card'),
@@ -719,7 +1044,9 @@
       p1ShieldBar: document.getElementById('p1ShieldBar'),
       p2ShieldBar: document.getElementById('p2ShieldBar'),
       p1HpVal: document.getElementById('p1HpVal'),
+      p1MaxHpVal: document.getElementById('p1MaxHpVal'),
       p2HpVal: document.getElementById('p2HpVal'),
+      p2MaxHpVal: document.getElementById('p2MaxHpVal'),
       p1ShieldVal: document.getElementById('p1ShieldVal'),
       p2ShieldVal: document.getElementById('p2ShieldVal'),
       p1Combo: document.getElementById('p1Combo'),
@@ -735,6 +1062,14 @@
       p2NameLabel: document.getElementById('p2NameLabel'),
       p2Avatar: document.getElementById('p2Avatar'),
 
+      aiAtbContainer: document.getElementById('aiAtbContainer'),
+      aiAtbText: document.getElementById('aiAtbText'),
+      aiAtbBar: document.getElementById('aiAtbBar'),
+
+      turnTimerWrapper: document.getElementById('turnTimerWrapper'),
+      timerCountdownText: document.getElementById('timerCountdownText'),
+      timerProgressBar: document.getElementById('timerProgressBar'),
+
       wordInput: document.getElementById('wordInput'),
       attackBtn: document.getElementById('attackBtn'),
       defendBtn: document.getElementById('defendBtn'),
@@ -746,6 +1081,7 @@
 
       turnIndicatorDot: document.getElementById('turnIndicatorDot'),
       turnPrompt: document.getElementById('turnPrompt'),
+      ruleBadgeText: document.getElementById('ruleBadgeText'),
       alertMsg: document.getElementById('alertMsg'),
       alertMsgText: document.getElementById('alertMsgText'),
       inputHint: document.getElementById('inputHint'),
@@ -763,11 +1099,314 @@
 
       battleLog: document.getElementById('battleLog'),
       clearLogBtn: document.getElementById('clearLogBtn'),
-      fxOverlay: document.getElementById('fxOverlay')
+      fxOverlay: document.getElementById('fxOverlay'),
+
+      // 結算與排行榜 Modal
+      victoryModal: document.getElementById('victoryModal'),
+      endModalTitle: document.getElementById('endModalTitle'),
+      endModalSubtitle: document.getElementById('endModalSubtitle'),
+      closeVictoryBtn: document.getElementById('closeVictoryBtn'),
+      endTimeStat: document.getElementById('endTimeStat'),
+      endScoreLabel: document.getElementById('endScoreLabel'),
+      endKillsStat: document.getElementById('endKillsStat'),
+      endDamageStat: document.getElementById('endDamageStat'),
+      endWordCount: document.getElementById('endWordCount'),
+      endWordsList: document.getElementById('endWordsList'),
+      recordSubmitBox: document.getElementById('recordSubmitBox'),
+      playerNameInput: document.getElementById('playerNameInput'),
+      saveRecordBtn: document.getElementById('saveRecordBtn'),
+      viewBoardFromEndBtn: document.getElementById('viewBoardFromEndBtn'),
+      playAgainFromEndBtn: document.getElementById('playAgainFromEndBtn'),
+
+      leaderboardModal: document.getElementById('leaderboardModal'),
+      closeLeaderboardBtn: document.getElementById('closeLeaderboardBtn'),
+      closeLeaderboardFooterBtn: document.getElementById('closeLeaderboardFooterBtn'),
+      clearLeaderboardBtn: document.getElementById('clearLeaderboardBtn'),
+      leaderboardList: document.getElementById('leaderboardList'),
+
+      // 自定義設定 Modal
+      customModal: document.getElementById('customModal'),
+      closeCustomBtn: document.getElementById('closeCustomBtn'),
+      cfgGlobalTimerEnabled: document.getElementById('cfgGlobalTimerEnabled'),
+      cfgGlobalTimeSec: document.getElementById('cfgGlobalTimeSec'),
+      cfgP1Hp: document.getElementById('cfgP1Hp'),
+      cfgP2Hp: document.getElementById('cfgP2Hp'),
+      cfgAtbSec: document.getElementById('cfgAtbSec'),
+      cfgAtbRange: document.getElementById('cfgAtbRange'),
+      cfgComboStep: document.getElementById('cfgComboStep'),
+      cfgTurnTime: document.getElementById('cfgTurnTime'),
+      applyCustomBtn: document.getElementById('applyCustomBtn')
     };
 
     /* ============================================================
-       3. 數值換算演算法
+       3. 總遊戲時間計時器與生命週期管理
+    ============================================================ */
+    function stopAllTimers() {
+      if (state.aiTimer) { clearTimeout(state.aiTimer); state.aiTimer = null; }
+      if (state.atbInterval) { clearInterval(state.atbInterval); state.atbInterval = null; }
+      if (state.countdownInterval) { clearInterval(state.countdownInterval); state.countdownInterval = null; }
+      if (state.globalClockInterval) { clearInterval(state.globalClockInterval); state.globalClockInterval = null; }
+    }
+
+    function updateGlobalHudUI() {
+      const timed = isGlobalTimedActive();
+      if (timed) {
+        els.globalClockIcon.textContent = '⏳';
+        els.globalClockLabel.textContent = '總遊戲剩餘時間';
+        els.globalClockDisplay.textContent = formatMMSS(state.globalTimeRemaining);
+        els.globalTimerBadge.textContent = `總限時 ${state.globalTimeLimit}s`;
+        els.globalTimerBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-500/40 font-bold';
+
+        if (state.globalTimeRemaining <= 10 && !state.gameOver) {
+          els.globalClockDisplay.className = 'font-mono font-black text-lg sm:text-xl text-rose-400 animate-pulse tracking-wider';
+        } else {
+          els.globalClockDisplay.className = 'font-mono font-black text-lg sm:text-xl text-cyan-300 tracking-wider';
+        }
+      } else {
+        els.globalClockIcon.textContent = '⏱️';
+        els.globalClockLabel.textContent = '對局經過時間';
+        els.globalClockDisplay.textContent = formatMMSS(state.matchElapsedSec);
+        els.globalClockDisplay.className = 'font-mono font-black text-lg sm:text-xl text-emerald-300 tracking-wider';
+        els.globalTimerBadge.textContent = '不限總時長';
+        els.globalTimerBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 font-bold';
+      }
+
+      els.endlessWaveBox.classList.toggle('hidden', state.mode !== 'endless');
+      els.waveNumVal.textContent = state.endlessWave;
+      els.killsNumVal.textContent = state.endlessKills;
+      els.totalDamageVal.textContent = state.totalPlayerDamage.toLocaleString();
+      els.playerWordsCountVal.textContent = `${state.playerUsedWords.length} 字`;
+    }
+
+    function startGlobalClock() {
+      if (state.globalClockInterval) clearInterval(state.globalClockInterval);
+      if (state.gameOver) return;
+      if (state.battleSystem === 'realtime' && (!state.rtRunning || state.rtPaused)) return;
+
+      let lastWholeSec = Math.ceil(state.globalTimeRemaining);
+      state.globalClockInterval = setInterval(() => {
+        if (state.gameOver) {
+          clearInterval(state.globalClockInterval);
+          return;
+        }
+        if (state.battleSystem === 'realtime' && (!state.rtRunning || state.rtPaused)) {
+          clearInterval(state.globalClockInterval);
+          return;
+        }
+
+        state.matchElapsedSec = +(state.matchElapsedSec + 0.2).toFixed(1);
+
+        if (isGlobalTimedActive()) {
+          state.globalTimeRemaining = Math.max(0, +(state.globalTimeRemaining - 0.2).toFixed(1));
+          const currentWhole = Math.ceil(state.globalTimeRemaining);
+          if (currentWhole <= 10 && currentWhole > 0 && currentWhole < lastWholeSec) {
+            sfx.playTick();
+          }
+          lastWholeSec = currentWhole;
+
+          if (state.globalTimeRemaining <= 0) {
+            updateGlobalHudUI();
+            handleGlobalTimeUp();
+            return;
+          }
+        }
+
+        updateGlobalHudUI();
+      }, 200);
+    }
+
+    function handleGlobalTimeUp() {
+      if (state.gameOver) return;
+      if (state.mode === 'endless') {
+        // 無盡模式時間到：正式結算並登錄排行榜
+        finishMatchAndOpenSummary('p1', 'timeup_endless');
+      } else {
+        // 一般模式總時間到：比較雙方剩餘血量百分比判定勝負
+        const p1Ratio = state.p1.hp / state.p1.maxHp;
+        const p2Ratio = state.p2.hp / state.p2.maxHp;
+        const winner = p1Ratio >= p2Ratio ? 'p1' : 'p2';
+        finishMatchAndOpenSummary(winner, 'timeup_standard');
+      }
+    }
+
+    function updateRtControlUI() {
+      if (state.battleSystem !== 'realtime') {
+        els.rtControlBtn.classList.add('hidden');
+        els.rtStandbyBanner.classList.add('hidden');
+        return;
+      }
+
+      els.rtControlBtn.classList.remove('hidden');
+
+      if (!state.rtRunning) {
+        els.rtControlIcon.textContent = '▶️';
+        els.rtControlText.textContent = '開始戰鬥';
+        els.rtControlBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-black border border-emerald-400/60 bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/30 transition-all flex items-center gap-1 active:scale-95 cursor-pointer animate-pulse';
+        if (!state.gameOver) {
+          els.rtStandbyBanner.classList.remove('hidden');
+          els.standbyBannerText.textContent = state.mode === 'endless'
+            ? `♾️ 無盡挑戰已就緒（限時 ${state.globalTimeLimit} 秒）！點擊開始連續擊破強化 AI：`
+            : '⚡ 即時對戰已就緒！準備好後請點擊開始（或按 Enter 鍵）：';
+        }
+      } else if (state.rtPaused) {
+        els.rtControlIcon.textContent = '▶️';
+        els.rtControlText.textContent = '繼續戰鬥';
+        els.rtControlBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-black border border-amber-400/60 bg-amber-600 hover:bg-amber-500 text-white shadow-md transition-all flex items-center gap-1 active:scale-95 cursor-pointer';
+        els.rtStandbyBanner.classList.add('hidden');
+      } else {
+        els.rtControlIcon.textContent = '⏸️';
+        els.rtControlText.textContent = '暫停';
+        els.rtControlBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-600 bg-slate-800 hover:bg-slate-700 text-slate-200 transition-all flex items-center gap-1 active:scale-95 cursor-pointer';
+        els.rtStandbyBanner.classList.add('hidden');
+      }
+    }
+
+    function startOrToggleRealtimeBattle() {
+      if (state.battleSystem !== 'realtime') return;
+      if (state.gameOver) {
+        resetBattleState();
+      }
+
+      sfx.init();
+
+      if (!state.rtRunning) {
+        state.rtRunning = true;
+        state.rtPaused = false;
+        els.p1CastSpell.textContent = '詠唱就緒！';
+        els.p1CastDetail.textContent = '請立即輸入英文單字發動攻擊或護盾';
+        els.p2CastSpell.textContent = '蓄力詠唱中...';
+        els.p2CastDetail.textContent = 'AI 正在累積能量準備攻擊！';
+        appendLog(`🚀 <span class="text-emerald-400 font-bold">即時蓄力戰鬥正式開打！</span> AI 蓄力週期：${getAiAtbDuration()} 秒。`);
+        startAiAtbLoop();
+        startGlobalClock();
+      } else if (state.rtPaused) {
+        state.rtPaused = false;
+        appendLog(`▶️ <span class="text-emerald-400 font-bold">戰鬥恢復進行！</span>`);
+        startAiAtbLoop();
+        startGlobalClock();
+      } else {
+        state.rtPaused = true;
+        stopAllTimers();
+        appendLog(`⏸️ <span class="text-amber-300 font-bold">戰鬥已暫停。</span>`);
+      }
+
+      updateRtControlUI();
+      updateUI();
+      if (state.rtRunning && !state.rtPaused) {
+        els.wordInput.focus();
+      }
+    }
+
+    function startAiAtbLoop() {
+      if (state.atbInterval) clearInterval(state.atbInterval);
+      if (state.battleSystem !== 'realtime' || !state.rtRunning || state.rtPaused || state.gameOver) return;
+
+      state.aiAtbDuration = getAiAtbDuration();
+      const tickMs = 50;
+
+      state.atbInterval = setInterval(() => {
+        if (state.gameOver || state.battleSystem !== 'realtime' || !state.rtRunning || state.rtPaused) {
+          clearInterval(state.atbInterval);
+          state.atbInterval = null;
+          return;
+        }
+
+        const currentDur = getAiAtbDuration();
+        const stepPercent = (tickMs / (currentDur * 1000)) * 100;
+        state.aiAtbProgress += stepPercent;
+
+        if (state.aiAtbProgress >= 100) {
+          state.aiAtbProgress = 0;
+          executeAiInstantAction();
+        }
+
+        const pct = Math.min(100, Math.round(state.aiAtbProgress));
+        els.aiAtbBar.style.width = `${pct}%`;
+        els.aiAtbText.textContent = `${pct}%`;
+      }, tickMs);
+    }
+
+    function startTurnCountdown() {
+      if (state.countdownInterval) {
+        clearInterval(state.countdownInterval);
+        state.countdownInterval = null;
+      }
+
+      if (state.battleSystem !== 'turn' || !state.timerEnabled || state.gameOver) {
+        els.turnTimerWrapper.classList.add('hidden');
+        return;
+      }
+
+      if ((state.mode === 'pve' || state.mode === 'endless') && state.turn === 'p2') {
+        els.turnTimerWrapper.classList.add('hidden');
+        return;
+      }
+
+      els.turnTimerWrapper.classList.remove('hidden');
+      state.timeLeft = state.turnTimeLimit;
+      updateCountdownUI();
+
+      let lastWholeSec = Math.ceil(state.timeLeft);
+      state.countdownInterval = setInterval(() => {
+        if (state.gameOver || !state.timerEnabled || state.battleSystem !== 'turn') {
+          clearInterval(state.countdownInterval);
+          state.countdownInterval = null;
+          return;
+        }
+
+        state.timeLeft = Math.max(0, +(state.timeLeft - 0.1).toFixed(1));
+        updateCountdownUI();
+
+        const currentWhole = Math.ceil(state.timeLeft);
+        if (currentWhole <= 5 && currentWhole > 0 && currentWhole < lastWholeSec) {
+          sfx.playTick();
+        }
+        lastWholeSec = currentWhole;
+
+        if (state.timeLeft <= 0) {
+          clearInterval(state.countdownInterval);
+          state.countdownInterval = null;
+          handleTurnTimeout();
+        }
+      }, 100);
+    }
+
+    function updateCountdownUI() {
+      const pct = Math.max(0, (state.timeLeft / state.turnTimeLimit) * 100);
+      els.timerProgressBar.style.width = `${pct}%`;
+      els.timerCountdownText.textContent = `${state.timeLeft.toFixed(1)} 秒`;
+
+      if (state.timeLeft <= 5) {
+        els.timerCountdownText.className = 'font-mono font-black text-sm text-rose-400 animate-pulse';
+        els.timerProgressBar.className = 'h-full bg-gradient-to-r from-rose-600 to-amber-500 transition-all duration-100';
+      } else {
+        els.timerCountdownText.className = 'font-mono font-black text-sm text-emerald-400';
+        els.timerProgressBar.className = 'h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-100';
+      }
+    }
+
+    function handleTurnTimeout() {
+      if (state.gameOver || state.battleSystem !== 'turn') return;
+      sfx.playError();
+      const timedOutPlayer = state.turn === 'p1' ? '玩家 1' : '玩家 2';
+      showAlert(`⏰ ${timedOutPlayer} 思考超時！自動強制換邊！`);
+      appendLog(`⏰ <span class="text-amber-400 font-bold">${timedOutPlayer} 超過 ${state.turnTimeLimit} 秒未出招，回合強制交換！</span>`);
+
+      els.wordInput.value = '';
+      els.inputHint.textContent = '';
+
+      state.turn = state.turn === 'p1' ? 'p2' : 'p1';
+      updateUI();
+
+      if ((state.mode === 'pve' || state.mode === 'endless') && state.turn === 'p2') {
+        triggerAiTurn();
+      } else {
+        startTurnCountdown();
+      }
+    }
+
+    /* ============================================================
+       4. 單字威力計算與多義中文解析
     ============================================================ */
     function evaluateWordStats(cleanWord) {
       const len = cleanWord.length;
@@ -790,16 +1429,13 @@
       return { word: cleanWord, atk: baseAtk, defVal: baseDef, element };
     }
 
-    /* ============================================================
-       4. 單字發音與一字多義中文詳解系統
-    ============================================================ */
     function speakWord(word) {
       try {
         if (!('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(word);
         utter.lang = 'en-US';
-        utter.rate = 0.92;
+        utter.rate = 0.95;
         window.speechSynthesis.speak(utter);
       } catch (e) {}
     }
@@ -822,7 +1458,7 @@
       if (word.endsWith("tion") || word.endsWith("sion") || word.endsWith("ment") || word.endsWith("ness") || word.endsWith("ity")) {
         hint = "常見抽象名詞後綴";
       } else if (word.endsWith("ly")) {
-        hint = "常見副詞後綴（表示狀態或方式）";
+        hint = "常見副詞後綴";
       } else if (word.endsWith("able") || word.endsWith("ible") || word.endsWith("ful") || word.endsWith("ous") || word.endsWith("ive")) {
         hint = "常見形容詞後綴";
       } else if (word.endsWith("ing")) {
@@ -830,7 +1466,7 @@
       } else if (word.endsWith("ed")) {
         hint = "過去式 / 過去分詞形態";
       } else if (word.endsWith("s") || word.endsWith("es")) {
-        hint = "複數名詞或第三人稱單數動詞形態";
+        hint = "複數名詞或第三人稱單數動詞";
       }
       return [{ pos: "詞源結構", def: `英語合法單字（共 ${word.length} 個字母，${hint}，歸屬「${meta.name}」能階）` }];
     }
@@ -848,13 +1484,11 @@
 
       speakWord(word);
 
-      // 1. 優先檢查本地多義中文庫（秒出所有詞性與釋義）
       if (ZH_MULTI_DICT.has(word)) {
         renderMeaningItems(ZH_MULTI_DICT.get(word));
         return;
       }
 
-      // 2. 檢查變化形還原（如 strikes -> strike）
       const stems = [word.slice(0, -1), word.slice(0, -2), word.slice(0, -3)];
       for (const stem of stems) {
         if (stem.length >= 2 && ZH_MULTI_DICT.has(stem)) {
@@ -870,7 +1504,6 @@
 
       els.detailMeaningsList.innerHTML = '<div class="text-cyan-400 animate-pulse">正在查詢該單字的所有詞性與多重中文釋義...</div>';
 
-      // 3. 非同步查詢辭典並收集全部詞性與多重釋義，逐條翻譯為繁體中文
       try {
         const dictRes = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`, {
           signal: AbortSignal.timeout(2500)
@@ -880,12 +1513,10 @@
           const data = await dictRes.json();
           const allMeanings = [];
 
-          // 彙整所有詞性下的前幾個主要定義
           if (Array.isArray(data)) {
             data.forEach(entry => {
               (entry.meanings || []).forEach(m => {
                 const posLabel = POS_ZH_MAP[m.partOfSpeech] || m.partOfSpeech || "詞義";
-                // 取該詞性下最多前 2 個定義合併
                 const defs = (m.definitions || []).slice(0, 2).map(d => d.definition).filter(Boolean);
                 if (defs.length > 0) {
                   allMeanings.push({ pos: posLabel, enText: defs.join("; ") });
@@ -894,7 +1525,6 @@
             });
           }
 
-          // 限制最多顯示 4 組主要詞性避免卡片過長，並並行翻譯為繁體中文
           const targetMeanings = allMeanings.slice(0, 4);
           if (targetMeanings.length > 0) {
             const translatedItems = await Promise.all(
@@ -924,7 +1554,6 @@
         }
       } catch (e) {}
 
-      // 4. 離線或找不到條目時的備援解析
       const fallbackItems = analyzeMorphologyFallback(word, meta);
       ZH_MULTI_DICT.set(word, fallbackItems);
       if (state.inspectingWord === word) {
@@ -949,7 +1578,6 @@
         els.voiceBtn.classList.add('mic-recording');
         els.voiceIcon.textContent = '🔴';
         els.voiceStatusText.textContent = '聆聽中...';
-        els.speechRealtimeHint.innerHTML = '<span class="text-rose-400 font-bold animate-pulse">🎙️ 正在收音... 請說英文單字</span>';
       };
 
       recognition.onresult = (event) => {
@@ -967,21 +1595,20 @@
         }
 
         els.wordInput.value = targetWord;
-        els.speechRealtimeHint.innerHTML = `👂 聽見語音：<span class="text-cyan-300 font-bold font-mono">"${transcript}"</span> ➔ 單字: <span class="text-emerald-400 font-bold font-mono">${targetWord}</span>`;
         updateLiveInputPreview(targetWord);
 
         if (autoAction) {
-          setTimeout(() => handleAction(autoAction), 250);
+          setTimeout(() => handleAction(autoAction), 200);
         }
       };
 
       recognition.onerror = () => stopListening();
       recognition.onend = stopListening;
-      els.speechEngineStatus.textContent = '🎤 語音模組已就緒';
+      els.speechEngineStatus.textContent = '🎤 語音已就緒';
     } else {
       els.voiceBtn.disabled = true;
       els.voiceBtn.classList.add('opacity-50');
-      els.speechEngineStatus.textContent = '⚠️ 瀏覽器未支援語音';
+      els.speechEngineStatus.textContent = '⚠️ 不支援語音';
     }
 
     function toggleListening() {
@@ -998,7 +1625,6 @@
       els.voiceBtn.classList.remove('mic-recording');
       els.voiceIcon.textContent = '🎙️';
       els.voiceStatusText.textContent = '語音詠唱';
-      els.speechRealtimeHint.innerHTML = '💡 提示：輸入任意真單字（支援口說「attack + 單字」直接出招）';
     }
 
     function updateLiveInputPreview(rawWord) {
@@ -1023,23 +1649,34 @@
         }
         els.inputHint.innerHTML = `<span class="${meta.color}">${meta.icon} ${zhHint ? zhHint + ' ' : ''}攻:${stats.atk}/守:${stats.defVal}</span>`;
       } else {
-        els.inputHint.innerHTML = `<span class="text-rose-400">非有效英文單字</span>`;
+        els.inputHint.innerHTML = `<span class="text-rose-400 font-bold">❌ 非有效單字</span>`;
       }
     }
 
     /* ============================================================
-       6. 戰鬥核心執行與出招
+       6. 戰鬥核心執行（包含無盡模式復活邏輯與戰績統計）
     ============================================================ */
     function handleAction(actionType) {
       sfx.init();
 
       if (state.gameOver) {
-        showAlert('對局已結束，請點擊「新對局」重新開始！');
+        showAlert('對局已結束，請點擊「重置」重新開始！');
         sfx.playError();
         return;
       }
 
-      if (state.mode === 'pve' && state.turn === 'p2') {
+      if (state.battleSystem === 'realtime') {
+        if (!state.rtRunning) {
+          startOrToggleRealtimeBattle();
+          if (!els.wordInput.value.trim()) return;
+        } else if (state.rtPaused) {
+          showAlert('⏸️ 戰鬥目前暫停中，請點擊上方「繼續戰鬥」！');
+          sfx.playError();
+          return;
+        }
+      }
+
+      if (state.battleSystem === 'turn' && (state.mode === 'pve' || state.mode === 'endless') && state.turn === 'p2') {
         showAlert('目前是 AI 回合，請稍候...');
         sfx.playError();
         return;
@@ -1049,27 +1686,42 @@
       const cleanInput = (rawInput || '').trim().toLowerCase().replace(/[^a-z]/g, '');
 
       if (!cleanInput) {
-        showAlert('請先輸入或說出英文字！');
+        showAlert('請先輸入或說出真實英文單字！');
         sfx.playError();
         els.wordInput.focus();
         return;
       }
 
       if (state.usedWords.has(cleanInput)) {
-        showAlert(`⚠️ 單字「${cleanInput}」本局已經詠唱過，冷卻中！請換一個單字。`);
+        showAlert(`⚠️ 單字「${cleanInput}」本局已經詠唱過，冷卻中！`);
         sfx.playError();
         return;
       }
 
       if (!checkIsRealWord(cleanInput)) {
-        showAlert(`「${cleanInput}」非真實英文單字或屬於無效鍵盤亂碼！`);
         sfx.playError();
+        els.wordInput.value = '';
+        els.inputHint.textContent = '';
+
+        if (state.battleSystem === 'realtime') {
+          const backlash = 5;
+          state.p1.hp = Math.max(1, state.p1.hp - backlash);
+          state.p1.combo = 1.0;
+          shakeElement(els.p1Card);
+          spawnFloatingText(els.p1Card, `-${backlash} 亂碼反噬!`, 'text-rose-500 font-black');
+          showAlert(`💥 「${cleanInput}」非辭典單字！即時詠唱失敗遭到精神反噬 (-${backlash} HP，連擊歸零)！`);
+          appendLog(`💥 <span class="text-rose-400 font-bold">詠唱反噬！</span> 企圖使用無效亂碼【${cleanInput}】，玩家 1 受到 ${backlash} 點反噬傷害且連擊歸零！`);
+          updateUI();
+        } else {
+          showAlert(`❌ 「${cleanInput}」不在英語辭典中，禁止使用鍵盤亂碼！`);
+        }
         return;
       }
 
       hideAlert();
+      const actor = state.battleSystem === 'realtime' ? 'p1' : state.turn;
       const stats = evaluateWordStats(cleanInput);
-      executeTurn(state.turn, actionType, stats);
+      executeTurn(actor, actionType, stats);
       els.wordInput.value = '';
       els.inputHint.textContent = '';
       els.wordInput.focus();
@@ -1080,14 +1732,26 @@
       state.usedWords.add(cleanWord);
       renderUsedWordsPool();
 
+      const isP1 = actor === 'p1';
+      if (isP1) {
+        state.playerUsedWords.push(cleanWord);
+      }
+
       if (state.autoTts) {
         speakWord(cleanWord);
       }
 
-      const isP1 = actor === 'p1';
       const user = isP1 ? state.p1 : state.p2;
       const target = isP1 ? state.p2 : state.p1;
-      const actorName = isP1 ? '玩家 1 (蒼藍魔導)' : (state.mode === 'pve' ? '詞魂智腦 (AI)' : '玩家 2 (緋紅咒士)');
+      const bossActive = isBossMode();
+      const comboStep = getPlayerComboIncrement();
+      const playerComboActive = (isP1 && comboStep > 0);
+
+      const actorName = isP1 
+        ? '玩家 1 (蒼藍魔導)' 
+        : (state.mode === 'pve' || state.mode === 'endless'
+            ? (state.mode === 'endless' ? `無盡語靈 W${state.endlessWave}` : (bossActive ? '高階語靈魔王 (AI)' : '詞魂智腦 (AI)'))
+            : '玩家 2 (緋紅咒士)');
       const elemInfo = ELEMENT_META[wordObj.element] || ELEMENT_META.fire;
       
       let zhBrief = '';
@@ -1099,7 +1763,8 @@
       let logMsg = '';
 
       if (actionType === 'attack') {
-        let dmg = Math.round(wordObj.atk * user.combo);
+        const currentMultiplier = playerComboActive ? user.combo : 1.0;
+        let dmg = Math.round(wordObj.atk * currentMultiplier);
         let extraText = '';
 
         if (wordObj.element === 'fire') {
@@ -1109,6 +1774,10 @@
           const pierce = Math.min(target.shield, 12);
           target.shield -= pierce;
           extraText = `【⚡ 雷霆貫通 -${pierce} 護甲】`;
+        }
+
+        if (isP1) {
+          state.totalPlayerDamage += dmg;
         }
 
         let remainingDmg = dmg;
@@ -1126,7 +1795,12 @@
         }
 
         target.hp = Math.max(0, target.hp - remainingDmg);
-        user.combo = +(user.combo + 0.1).toFixed(1);
+
+        if (playerComboActive) {
+          user.combo = +(user.combo + comboStep).toFixed(1);
+        } else {
+          user.combo = 1.0;
+        }
 
         sfx.playAttack();
         shakeElement(isP1 ? els.p2Card : els.p1Card);
@@ -1148,9 +1822,11 @@
           shieldGain = Math.round(shieldGain * 1.25);
           extraText = '【❄️ 絕對冰界】';
         } else if (wordObj.element === 'holy') {
-          const heal = Math.round(8 + wordObj.word.length);
+          const baseHeal = Math.round(8 + wordObj.word.length);
+          const doubleHeal = (isP1 && (bossActive || state.customConfig.active || state.mode === 'endless'));
+          const heal = doubleHeal ? baseHeal * 2 : baseHeal;
           user.hp = Math.min(user.maxHp, user.hp + heal);
-          extraText = `【✨ 聖光復甦 +${heal} HP】`;
+          extraText = doubleHeal ? `【✨ 聖光雙倍復甦 +${heal} HP】` : `【✨ 聖光復甦 +${heal} HP】`;
           spawnFloatingText(isP1 ? els.p1Card : els.p2Card, `+${heal} HP`, 'text-emerald-400 font-black');
         }
 
@@ -1168,87 +1844,362 @@
       }
 
       appendLog(logMsg);
+      updateGlobalHudUI();
       updateUI();
 
+      // 判定血量歸零
       if (target.hp <= 0) {
-        endGame(actor);
+        // 若在無盡模式下擊敗 AI（target 為 p2），AI 立即強化復活進入下一波！
+        if (state.mode === 'endless' && actor === 'p1') {
+          respawnEndlessEnemy();
+          return;
+        }
+        finishMatchAndOpenSummary(actor, 'ko');
         return;
       }
 
-      state.turn = state.turn === 'p1' ? 'p2' : 'p1';
+      if (state.battleSystem === 'turn') {
+        if (state.countdownInterval) {
+          clearInterval(state.countdownInterval);
+          state.countdownInterval = null;
+        }
+
+        state.turn = state.turn === 'p1' ? 'p2' : 'p1';
+        updateUI();
+
+        if ((state.mode === 'pve' || state.mode === 'endless') && state.turn === 'p2' && !state.gameOver) {
+          triggerAiTurn();
+        } else {
+          startTurnCountdown();
+        }
+      }
+    }
+
+    // 無盡模式：AI 擊敗後強化復活
+    function respawnEndlessEnemy() {
+      state.endlessKills += 1;
+      state.endlessWave += 1;
+      state.aiAtbProgress = 0;
+
+      // 每波 AI 最大血量成長 +20%
+      const baseAiHp = state.customConfig.active ? state.customConfig.p2MaxHp : (isBossMode() ? 1000 : 100);
+      const nextMaxHp = Math.round(baseAiHp * (1 + (state.endlessWave - 1) * 0.2));
+
+      state.p2.maxHp = nextMaxHp;
+      state.p2.hp = nextMaxHp;
+      state.p2.shield = 0;
+
+      // 玩家擊破獎勵：回復 15% 生命值
+      const waveHeal = Math.round(state.p1.maxHp * 0.15);
+      state.p1.hp = Math.min(state.p1.maxHp, state.p1.hp + waveHeal);
+
+      sfx.playWaveClear();
+      spawnFloatingText(els.p2Card, `WAVE ${state.endlessWave} 復活!`, 'text-amber-300 font-black');
+      spawnFloatingText(els.p1Card, `擊破獎勵 +${waveHeal} HP`, 'text-emerald-300 font-black');
+
+      els.p2NameLabel.innerHTML = `無盡語靈 <span class="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/50 px-1.5 py-0.5 rounded ml-1">WAVE ${state.endlessWave}</span>`;
+      els.p2CastSpell.textContent = `🔥 第 ${state.endlessWave} 波降臨！`;
+      els.p2CastDetail.textContent = `生命值強化至 ${nextMaxHp} HP！繼續詠唱擊敗它！`;
+
+      appendLog(`♾️ <span class="text-amber-300 font-bold">擊破第 ${state.endlessKills} 體語靈！</span> 玩家回復 ${waveHeal} HP，第 ${state.endlessWave} 波敵人以 <span class="text-rose-400 font-bold">${nextMaxHp} HP</span> 復活！`);
+
+      updateGlobalHudUI();
       updateUI();
 
-      if (state.mode === 'pve' && state.turn === 'p2' && !state.gameOver) {
-        triggerAiTurn();
+      // 若在回合制無盡模式，擊破後輪回玩家 1 出招
+      if (state.battleSystem === 'turn') {
+        state.turn = 'p1';
+        updateUI();
+        startTurnCountdown();
       }
     }
 
     /* ============================================================
-       7. AI 運算出招
+       7. AI 選詞與出招
     ============================================================ */
+    function pickAiWordAndAction() {
+      let candidates = FALLBACK_WORDS.filter(w => !state.usedWords.has(w));
+      if (candidates.length === 0) {
+        state.usedWords.clear();
+        renderUsedWordsPool();
+        candidates = FALLBACK_WORDS;
+      }
+
+      let pool = candidates;
+      if (state.aiDiff === 'hard') {
+        const sorted = [...candidates].sort((a, b) => evaluateWordStats(b).atk - evaluateWordStats(a).atk);
+        pool = sorted.slice(0, Math.max(1, Math.floor(sorted.length * 0.35)));
+      } else if (state.aiDiff === 'easy') {
+        const sorted = [...candidates].sort((a, b) => evaluateWordStats(a).atk - evaluateWordStats(b).atk);
+        pool = sorted.slice(0, Math.max(1, Math.floor(sorted.length * 0.5)));
+      }
+
+      let action = 'attack';
+      if (state.p2.hp < (state.p2.maxHp * 0.3) && state.p2.shield < 15) {
+        action = Math.random() < 0.6 ? 'defend' : 'attack';
+      } else {
+        action = Math.random() < 0.78 ? 'attack' : 'defend';
+      }
+
+      const chosenKey = pool[Math.floor(Math.random() * pool.length)];
+      return { action, stats: evaluateWordStats(chosenKey) };
+    }
+
+    function executeAiInstantAction() {
+      if (state.gameOver || state.battleSystem !== 'realtime' || !state.rtRunning || state.rtPaused) return;
+      const { action, stats } = pickAiWordAndAction();
+      executeTurn('p2', action, stats);
+    }
+
     function triggerAiTurn() {
-      els.p2Status.textContent = '語魂智腦運算中...';
+      els.p2Status.textContent = isBossMode() ? '魔王蓄力詠唱中...' : '語魂智腦運算中...';
       els.attackBtn.disabled = true;
       els.defendBtn.disabled = true;
       els.wordInput.disabled = true;
-      els.turnPrompt.textContent = '🤖 詞魂智腦運算詠唱中...';
+      els.turnPrompt.textContent = isBossMode() ? '👑 高階語靈魔王詠唱中...' : '🤖 詞魂智腦運算詠唱中...';
 
       state.aiTimer = setTimeout(() => {
-        if (state.gameOver) return;
+        if (state.gameOver || state.battleSystem !== 'turn') return;
 
-        let candidates = FALLBACK_WORDS.filter(w => !state.usedWords.has(w));
-        if (candidates.length === 0) candidates = FALLBACK_WORDS;
-
-        let action = 'attack';
-        if (state.p2.hp < 40 && state.p2.shield < 10) {
-          action = Math.random() < 0.65 ? 'defend' : 'attack';
-        } else {
-          action = Math.random() < 0.75 ? 'attack' : 'defend';
-        }
-
-        const chosenKey = candidates[Math.floor(Math.random() * candidates.length)];
-        const stats = evaluateWordStats(chosenKey);
-
+        const { action, stats } = pickAiWordAndAction();
         els.attackBtn.disabled = false;
         els.defendBtn.disabled = false;
         els.wordInput.disabled = false;
 
         executeTurn('p2', action, stats);
         state.aiTimer = null;
-
       }, 850 + Math.random() * 400);
     }
 
     /* ============================================================
-       8. 勝負結算與畫面
+       8. 勝負結算與對 AI 排行榜系統 (LocalStorage)
     ============================================================ */
-    function endGame(winner) {
+    function loadLeaderboardData() {
+      try {
+        const raw = localStorage.getItem(LEADERBOARD_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLeaderboardData(list) {
+      try {
+        localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function finishMatchAndOpenSummary(winner, reason) {
       state.gameOver = true;
-      if (state.aiTimer) clearTimeout(state.aiTimer);
+      state.rtRunning = false;
+      state.recordSaved = false;
+      stopAllTimers();
+      updateRtControlUI();
       sfx.playVictory();
 
-      const isP1 = winner === 'p1';
-      const winnerName = isP1 ? '玩家 1 (蒼藍魔導)' : (state.mode === 'pve' ? '詞魂智腦 (AI)' : '玩家 2 (緋紅咒士)');
-      
+      const isP1Win = winner === 'p1';
+      const isAiMatch = (state.mode === 'pve' || state.mode === 'endless');
+      const winnerName = isP1Win
+        ? '玩家 1 (蒼藍魔導)'
+        : (isAiMatch ? (isBossMode() ? '高階語靈魔王 (AI)' : '詞魂智腦 (AI)') : '玩家 2 (緋紅咒士)');
+
       const banner = document.createElement('div');
       banner.className = 'p-3 bg-gradient-to-r from-amber-500/20 via-yellow-500/30 to-amber-500/20 border border-yellow-500/60 rounded-xl text-center font-bold text-yellow-300 text-sm my-2';
-      banner.innerHTML = `🏆 語源擂台結算！【${winnerName}】獲得了最終勝利！請點擊上方「新對局」。`;
+      banner.innerHTML = `🏆 語源擂台結算！【${winnerName}】獲得最終勝利！`;
       els.battleLog.prepend(banner);
 
       els.turnPrompt.textContent = `對決結束！勝者：${winnerName}`;
       els.attackBtn.disabled = true;
       els.defendBtn.disabled = true;
       els.wordInput.disabled = true;
+      els.turnTimerWrapper.classList.add('hidden');
+
+      // 準備結算視窗數據
+      const elapsedFormatted = formatMMSS(state.matchElapsedSec);
+      const uniqueWords = Array.from(new Set(state.playerUsedWords));
+
+      const diffLabelMap = { easy: '初階AI', normal: '中階AI', hard: '高階魔王' };
+      const sysLabel = state.battleSystem === 'realtime' ? '即時蓄力' : '回合制';
+      const modeTitle = state.mode === 'endless'
+        ? `♾️ 無盡模式 (${sysLabel} ‧ ${diffLabelMap[state.aiDiff]})`
+        : (state.mode === 'pve' ? `⚔️ 單人對決 (${sysLabel} ‧ ${diffLabelMap[state.aiDiff]})` : '👥 雙人對決');
+
+      state.lastEndStats = {
+        id: Date.now(),
+        category: state.mode === 'endless' ? 'endless' : 'standard',
+        modeTitle: modeTitle,
+        elapsedSec: Math.round(state.matchElapsedSec),
+        elapsedText: elapsedFormatted,
+        kills: state.mode === 'endless' ? state.endlessKills : (isP1Win ? 1 : 0),
+        wave: state.endlessWave,
+        damage: state.totalPlayerDamage,
+        words: uniqueWords,
+        date: new Date().toLocaleString('zh-TW', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+      };
+
+      // 更新結算 Modal UI
+      if (state.mode === 'endless') {
+        els.endModalTitle.textContent = reason === 'timeup_endless' ? '⏳ 無盡挑戰時間到！' : '💀 魔導力竭！無盡挑戰結束';
+        els.endModalSubtitle.textContent = `您共推進至 Wave ${state.endlessWave}，擊破 ${state.endlessKills} 體 AI！`;
+        els.endScoreLabel.textContent = '無盡擊破數';
+        els.endKillsStat.textContent = `${state.endlessKills} 擊破 (W${state.endlessWave})`;
+      } else {
+        els.endModalTitle.textContent = isP1Win ? '🏆 勝利！成功擊敗對手！' : '💔 惜敗！再接再厲！';
+        els.endModalSubtitle.textContent = reason === 'timeup_standard' ? '總時間結束，依剩餘生命比例判定勝負' : '已分出勝負';
+        els.endScoreLabel.textContent = '對局結果';
+        els.endKillsStat.textContent = isP1Win ? '勝利' : '戰敗';
+      }
+
+      els.endTimeStat.textContent = elapsedFormatted;
+      els.endDamageStat.textContent = state.totalPlayerDamage.toLocaleString();
+      els.endWordCount.textContent = uniqueWords.length;
+
+      // 渲染本局玩家單字標籤
+      els.endWordsList.innerHTML = '';
+      if (uniqueWords.length === 0) {
+        els.endWordsList.innerHTML = '<span class="text-slate-500 italic">本局尚未使用單字</span>';
+      } else {
+        uniqueWords.forEach(w => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 font-mono text-[11px] flex items-center gap-1 cursor-pointer';
+          btn.innerHTML = `<span>${w}</span><span class="text-[10px]">🔊</span>`;
+          btn.addEventListener('click', () => speakWord(w));
+          els.endWordsList.appendChild(btn);
+        });
+      }
+
+      // 僅限「對 AI 模式（單人或無盡）」且「無盡模式有戰績 或 一般模式玩家獲勝」開放登錄排行榜
+      const eligibleForBoard = isAiMatch && (state.mode === 'endless' || isP1Win);
+      els.recordSubmitBox.classList.toggle('hidden', !eligibleForBoard);
+      els.saveRecordBtn.disabled = false;
+      els.saveRecordBtn.textContent = '🏅 登錄排行榜';
+
+      els.victoryModal.classList.remove('hidden');
     }
 
+    function renderLeaderboard(filter = 'all') {
+      state.lbFilter = filter;
+      document.querySelectorAll('.lb-filter-btn').forEach(btn => {
+        if (btn.getAttribute('data-filter') === filter) {
+          btn.className = 'lb-filter-btn px-3 py-1 rounded-lg font-bold bg-amber-600 text-white cursor-pointer';
+        } else {
+          btn.className = 'lb-filter-btn px-3 py-1 rounded-lg font-bold bg-slate-800 text-slate-300 hover:text-white cursor-pointer';
+        }
+      });
+
+      let list = loadLeaderboardData();
+      if (filter !== 'all') {
+        list = list.filter(item => item.category === filter);
+      }
+
+      // 排序邏輯：無盡模式優先比擊破數再比總傷害；一般對戰優先比最快通關時間（耗時越短越前）
+      list.sort((a, b) => {
+        if (a.category === 'endless' && b.category === 'endless') {
+          if (b.kills !== a.kills) return b.kills - a.kills;
+          return b.damage - a.damage;
+        }
+        if (a.category === 'standard' && b.category === 'standard') {
+          return a.elapsedSec - b.elapsedSec;
+        }
+        return b.damage - a.damage;
+      });
+
+      els.leaderboardList.innerHTML = '';
+      if (list.length === 0) {
+        els.leaderboardList.innerHTML = '<div class="text-slate-500 text-center py-8 italic">此分類尚無戰績紀錄，快去挑戰 AI 並登錄排行榜吧！</div>';
+        return;
+      }
+
+      list.forEach((rec, idx) => {
+        const rankBadge = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+        const card = document.createElement('div');
+        card.className = 'p-3 rounded-xl bg-slate-950/90 border border-slate-800 hover:border-amber-500/40 transition-all';
+
+        const metricBadge = rec.category === 'endless'
+          ? `<span class="px-2 py-0.5 rounded bg-amber-950/80 border border-amber-500/40 text-amber-300 font-mono font-bold">♾️ ${rec.kills} 擊破 (W${rec.wave})</span>`
+          : `<span class="px-2 py-0.5 rounded bg-cyan-950/80 border border-cyan-500/40 text-cyan-300 font-mono font-bold">⏱️ 耗時 ${rec.elapsedText}</span>`;
+
+        const wordsHtml = (rec.words && rec.words.length > 0)
+          ? rec.words.map(w => `<button type="button" class="lb-word-chip px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-mono text-[11px] cursor-pointer" data-word="${w}">${w} 🔊</button>`).join('')
+          : '<span class="text-slate-600 italic">無紀錄單字</span>';
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-base font-black text-amber-400 w-7 text-center">${rankBadge}</span>
+              <div>
+                <div class="font-bold text-white text-sm flex items-center gap-2">
+                  <span>${rec.playerName}</span>
+                  <span class="text-[11px] font-normal text-slate-400">${rec.modeTitle}</span>
+                </div>
+                <div class="text-[10px] text-slate-500">登錄時間：${rec.date} ‧ 累積傷害：${rec.damage.toLocaleString()}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              ${metricBadge}
+              <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400 font-mono">⏱️ ${rec.elapsedText}</span>
+            </div>
+          </div>
+          <div class="pt-1.5 border-t border-slate-800/70">
+            <div class="text-[10px] text-slate-500 mb-1">使用單字 (${rec.words ? rec.words.length : 0} 字)：</div>
+            <div class="flex flex-wrap gap-1 max-h-16 overflow-y-auto">
+              ${wordsHtml}
+            </div>
+          </div>
+        `;
+        els.leaderboardList.appendChild(card);
+      });
+
+      document.querySelectorAll('.lb-word-chip').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const w = e.currentTarget.getAttribute('data-word');
+          if (w) speakWord(w);
+        });
+      });
+    }
+
+    /* ============================================================
+       9. 畫面重置與 UI 更新
+    ============================================================ */
     function resetBattleState() {
-      if (state.aiTimer) clearTimeout(state.aiTimer);
+      stopAllTimers();
       state.gameOver = false;
+      state.rtRunning = false;
+      state.rtPaused = false;
       state.turn = 'p1';
-      state.p1 = { hp: 100, maxHp: 100, shield: 0, combo: 1.0 };
-      state.p2 = { hp: 100, maxHp: 100, shield: 0, combo: 1.0 };
+      state.aiAtbProgress = 0;
       state.usedWords.clear();
+      state.playerUsedWords = [];
+      state.endlessWave = 1;
+      state.endlessKills = 0;
+      state.totalPlayerDamage = 0;
+      state.matchElapsedSec = 0;
+      state.globalTimeRemaining = state.globalTimeLimit;
       state.inspectingWord = null;
+
+      const bossActive = isBossMode();
+      const p1InitHp = state.customConfig.active ? state.customConfig.p1MaxHp : 100;
+      const p2InitHp = state.customConfig.active ? state.customConfig.p2MaxHp : (bossActive ? 1000 : 100);
+
+      state.p1 = { hp: p1InitHp, maxHp: p1InitHp, shield: 0, combo: 1.0 };
+      state.p2 = { hp: p2InitHp, maxHp: p2InitHp, shield: 0, combo: 1.0 };
+
+      if (state.mode === 'endless') {
+        els.p2NameLabel.innerHTML = `無盡語靈 <span class="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/50 px-1.5 py-0.5 rounded ml-1">WAVE 1</span>`;
+        els.p2Avatar.textContent = '♾️';
+      } else if (state.mode === 'pve') {
+        if (bossActive) {
+          els.p2NameLabel.innerHTML = `高階語靈魔王 <span class="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/50 px-1.5 py-0.5 rounded ml-1">BOSS ${p2InitHp}HP</span>`;
+          els.p2Avatar.textContent = '👑';
+        } else {
+          els.p2NameLabel.textContent = '詞魂智腦 (AI 挑戰者)';
+          els.p2Avatar.textContent = '🤖';
+        }
+      } else {
+        els.p2NameLabel.textContent = '玩家 2 (緋紅咒士)';
+        els.p2Avatar.textContent = '🦹';
+      }
 
       els.attackBtn.disabled = false;
       els.defendBtn.disabled = false;
@@ -1256,57 +2207,136 @@
       els.wordInput.value = '';
       els.inputHint.textContent = '';
       els.wordDetailCard.classList.add('hidden');
+      els.victoryModal.classList.add('hidden');
+      els.aiAtbBar.style.width = '0%';
+      els.aiAtbText.textContent = '待機中 (0%)';
 
-      els.p1CastSpell.textContent = '等待詠唱...';
-      els.p1CastDetail.textContent = '鍵入單字或點擊麥克風口說出招';
-      els.p2CastSpell.textContent = state.mode === 'pve' ? '詞魂智腦休眠中' : '等待 P2 詠唱';
-      els.p2CastDetail.textContent = '等待輪替行動...';
+      const isRealtime = state.battleSystem === 'realtime';
+      els.aiAtbContainer.classList.toggle('hidden', !isRealtime);
 
-      els.battleLog.innerHTML = `<div class="text-slate-400">✨ 新對決開始！【${state.mode === 'pve' ? '單人挑戰 AI' : '同機雙人'}】模式。點擊已詠唱單字可查看完整多義中文詳解！</div>`;
+      if (isRealtime) {
+        els.p1CastSpell.textContent = '待機準備中...';
+        els.p1CastDetail.textContent = '點擊「▶️ 開始戰鬥」啟動即時攻防';
+        els.p2CastSpell.textContent = '蓄力待命';
+        els.p2CastDetail.textContent = '等待戰鬥開始訊號...';
+      } else {
+        els.p1CastSpell.textContent = '等待詠唱...';
+        els.p1CastDetail.textContent = '鍵入單字或點擊麥克風口說出招';
+        els.p2CastSpell.textContent = (state.mode === 'pve' || state.mode === 'endless') ? '詞魂智腦待命中' : '等待 P2 詠唱';
+        els.p2CastDetail.textContent = '等待輪替行動...';
+      }
+
+      const modeDesc = state.mode === 'endless'
+        ? `♾️ 無盡模式已就緒！在 ${state.globalTimeLimit} 秒內不斷擊敗復活強化的 AI 刷新最高擊破數！`
+        : (isRealtime
+            ? `⚡ 即時蓄力模式已就緒！點擊「▶️ 開始戰鬥」後 AI 每 ${getAiAtbDuration()} 秒出招一次！`
+            : `⚔️ 回合制對決開始！${state.timerEnabled ? `已開啟單回合 ${state.turnTimeLimit} 秒限時！` : ''}`);
+      els.battleLog.innerHTML = `<div class="text-amber-300 font-bold">${modeDesc}</div>`;
+
       hideAlert();
       renderUsedWordsPool();
+      updateRtControlUI();
+      updateGlobalHudUI();
       updateUI();
+
+      if (!isRealtime) {
+        startTurnCountdown();
+        startGlobalClock();
+      }
     }
 
     function updateUI() {
       els.p1HpVal.textContent = state.p1.hp;
+      els.p1MaxHpVal.textContent = state.p1.maxHp;
       els.p2HpVal.textContent = state.p2.hp;
+      els.p2MaxHpVal.textContent = state.p2.maxHp;
       els.p1ShieldVal.textContent = state.p1.shield;
       els.p2ShieldVal.textContent = state.p2.shield;
 
       els.p1HpBar.style.width = `${Math.max(0, (state.p1.hp / state.p1.maxHp) * 100)}%`;
       els.p2HpBar.style.width = `${Math.max(0, (state.p2.hp / state.p2.maxHp) * 100)}%`;
 
-      els.p1ShieldBar.style.width = `${Math.min(100, (state.p1.shield / 60) * 100)}%`;
-      els.p2ShieldBar.style.width = `${Math.min(100, (state.p2.shield / 60) * 100)}%`;
+      const shieldCap = Math.max(60, Math.round(state.p1.maxHp * 0.6));
+      els.p1ShieldBar.style.width = `${Math.min(100, (state.p1.shield / shieldCap) * 100)}%`;
+      els.p2ShieldBar.style.width = `${Math.min(100, (state.p2.shield / shieldCap) * 100)}%`;
 
-      els.p1Combo.textContent = `x${state.p1.combo.toFixed(1)}`;
-      els.p2Combo.textContent = `x${state.p2.combo.toFixed(1)}`;
+      const comboStep = getPlayerComboIncrement();
+      if (comboStep > 0) {
+        els.p1Combo.textContent = `x${state.p1.combo.toFixed(1)} (+${comboStep}/擊)`;
+        els.p1Combo.className = 'text-amber-400 font-bold';
+        els.p2Combo.textContent = 'x1.0 (無加成)';
+        els.p2Combo.className = 'text-slate-500 font-bold';
+        els.ruleBadgeText.innerHTML = `<span class="text-amber-400 font-bold">🔥 覺醒規則：玩家連擊 +${comboStep} ‧ 聖靈雙倍治癒</span>`;
+      } else {
+        els.p1Combo.textContent = 'x1.0 (無加成)';
+        els.p1Combo.className = 'text-slate-500 font-bold';
+        els.p2Combo.textContent = 'x1.0 (無加成)';
+        els.p2Combo.className = 'text-slate-500 font-bold';
+        els.ruleBadgeText.textContent = '（嚴格辭典白名單 ‧ 亂碼反噬扣血）';
+      }
+
+      if (state.battleSystem === 'realtime') {
+        els.p1Card.classList.add('neon-border-p1');
+        els.p1Card.classList.remove('opacity-75');
+        els.p2Card.classList.remove('opacity-75', 'neon-border-p2', 'neon-border-ai', 'neon-border-endless');
+        els.p2Card.classList.add(state.mode === 'endless' ? 'neon-border-endless' : 'neon-border-ai');
+
+        if (!state.rtRunning) {
+          els.p1TurnBadge.textContent = 'STANDBY';
+          els.p1TurnBadge.classList.remove('hidden');
+          els.p2TurnBadge.classList.add('hidden');
+          els.turnIndicatorDot.style.background = '#10b981';
+          els.turnPrompt.textContent = '⚡ 即時模式待機中：請點擊「▶️ 開始戰鬥」啟動對戰！';
+          els.p1Status.textContent = '待機準備就緒';
+          els.p2Status.textContent = '待機未啟動';
+        } else if (state.rtPaused) {
+          els.p1TurnBadge.textContent = 'PAUSED';
+          els.turnIndicatorDot.style.background = '#f59e0b';
+          els.turnPrompt.textContent = '⏸️ 即時戰鬥已暫停（點擊「繼續戰鬥」恢復）';
+          els.p1Status.textContent = '暫停中';
+          els.p2Status.textContent = '暫停中';
+        } else {
+          els.p1TurnBadge.textContent = 'FREE CAST';
+          els.p1TurnBadge.classList.remove('hidden');
+          els.p2TurnBadge.textContent = state.mode === 'endless' ? `WAVE ${state.endlessWave}` : 'ATB CHARGING';
+          els.p2TurnBadge.classList.remove('hidden');
+          els.turnIndicatorDot.style.background = '#f59e0b';
+          els.turnPrompt.textContent = state.mode === 'endless'
+            ? `♾️ 無盡挑戰進行中！連續擊敗 AI 刷新最高波數：`
+            : '⚡ 即時戰鬥進行中！連續輸入單字攻擊或護盾：';
+          els.p1Status.textContent = '無限連發中';
+          els.p2Status.textContent = `每 ${getAiAtbDuration()}s 出招`;
+        }
+        return;
+      }
 
       const isP1Turn = state.turn === 'p1';
+      els.p1TurnBadge.textContent = 'YOUR TURN';
+      els.p2TurnBadge.textContent = (state.mode === 'pve' || state.mode === 'endless') ? 'AI THINKING' : 'P2 TURN';
       els.p1TurnBadge.classList.toggle('hidden', !isP1Turn);
       els.p2TurnBadge.classList.toggle('hidden', isP1Turn);
 
       if (isP1Turn) {
         els.p1Card.classList.add('neon-border-p1');
         els.p1Card.classList.remove('opacity-75');
-        els.p2Card.classList.remove('neon-border-p2', 'neon-border-ai');
+        els.p2Card.classList.remove('neon-border-p2', 'neon-border-ai', 'neon-border-endless');
         els.p2Card.classList.add('opacity-75');
         els.turnIndicatorDot.style.background = '#38bdf8';
         els.turnPrompt.textContent = '輪到 P1 (蒼藍魔導) 詠唱：';
         els.p1Status.textContent = '詠唱中...';
         els.p2Status.textContent = '守備中';
       } else {
-        if (state.mode === 'pve') {
-          els.p2Card.classList.add('neon-border-ai');
-        } else {
-          els.p2Card.classList.add('neon-border-p2');
-        }
-        els.p2Card.classList.remove('opacity-75');
+        els.p2Card.classList.remove('opacity-75', 'neon-border-p2', 'neon-border-ai', 'neon-border-endless');
+        if (state.mode === 'endless') els.p2Card.classList.add('neon-border-endless');
+        else if (state.mode === 'pve') els.p2Card.classList.add('neon-border-ai');
+        else els.p2Card.classList.add('neon-border-p2');
+
         els.p1Card.classList.remove('neon-border-p1');
         els.p1Card.classList.add('opacity-75');
-        els.turnIndicatorDot.style.background = state.mode === 'pve' ? '#a855f7' : '#f43f5e';
-        els.turnPrompt.textContent = state.mode === 'pve' ? '🤖 詞魂智腦運算詠唱中...' : '輪到 P2 (緋紅咒士) 詠唱：';
+        els.turnIndicatorDot.style.background = (state.mode === 'pve' || state.mode === 'endless') ? '#a855f7' : '#f43f5e';
+        els.turnPrompt.textContent = (state.mode === 'pve' || state.mode === 'endless')
+          ? (isBossMode() ? '👑 高階語靈魔王運算詠唱中...' : '🤖 詞魂智腦運算詠唱中...') 
+          : '輪到 P2 (緋紅咒士) 詠唱：';
         els.p2Status.textContent = '詠唱中...';
         els.p1Status.textContent = '守備中';
       }
@@ -1325,6 +2355,7 @@
         const stats = evaluateWordStats(wordKey);
         const meta = ELEMENT_META[stats.element];
         const tag = document.createElement('button');
+        tag.type = 'button';
         tag.className = `px-2 py-0.5 rounded border text-[11px] font-mono flex items-center gap-1 bg-slate-900 hover:bg-slate-800 border-slate-700 ${meta.color} cursor-pointer transition-all active:scale-95`;
         tag.innerHTML = `<span>${meta.icon}</span> <span>${wordKey}</span> <span class="text-slate-500 text-[10px]">🔊</span>`;
         tag.title = '點擊聽發音並查看所有詞性與中文釋義';
@@ -1368,7 +2399,7 @@
         const span = document.createElement('div');
         span.className = `absolute floating-text font-bold text-lg sm:text-2xl drop-shadow-lg ${classes}`;
         span.textContent = text;
-        span.style.left = `${(rect.left - parentRect.left) + rect.width / 2 - 30}px`;
+        span.style.left = `${(rect.left - parentRect.left) + rect.width / 2 - 40}px`;
         span.style.top = `${(rect.top - parentRect.top) + rect.height / 3}px`;
         els.fxOverlay.appendChild(span);
         setTimeout(() => { if (span.parentNode) span.remove(); }, 1200);
@@ -1376,26 +2407,95 @@
     }
 
     /* ============================================================
-       9. 事件綁定
+       10. 完整事件綁定
     ============================================================ */
+    function updateModeButtonsUI() {
+      const baseInactive = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer';
+      els.modeAiBtn.className = state.mode === 'pve'
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-purple-600 text-white shadow-md flex items-center gap-1 cursor-pointer'
+        : baseInactive;
+      els.modeEndlessBtn.className = state.mode === 'endless'
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-600 text-white shadow-md flex items-center gap-1 cursor-pointer'
+        : baseInactive;
+      els.modePvpBtn.className = state.mode === 'pvp'
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-rose-600 text-white shadow-md flex items-center gap-1 cursor-pointer'
+        : baseInactive;
+    }
+
+    function setSystemMode(sys) {
+      state.battleSystem = sys;
+      if (sys === 'realtime') {
+        els.sysRealtimeBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-600 text-white shadow-md flex items-center gap-1 cursor-pointer';
+        els.sysTurnBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer';
+        if (state.mode === 'pvp') {
+          state.mode = 'pve';
+          updateModeButtonsUI();
+          els.aiDiffWrapper.classList.remove('hidden');
+        }
+      } else {
+        els.sysTurnBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-cyan-600 text-white shadow-md flex items-center gap-1 cursor-pointer';
+        els.sysRealtimeBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer';
+      }
+      resetBattleState();
+    }
+
+    els.sysRealtimeBtn.addEventListener('click', () => setSystemMode('realtime'));
+    els.sysTurnBtn.addEventListener('click', () => setSystemMode('turn'));
+
+    els.rtControlBtn.addEventListener('click', startOrToggleRealtimeBattle);
+    els.bannerStartBtn.addEventListener('click', startOrToggleRealtimeBattle);
+
     els.modeAiBtn.addEventListener('click', () => {
       state.mode = 'pve';
-      els.modeAiBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-purple-600 text-white shadow-md flex items-center gap-1 cursor-pointer';
-      els.modePvpBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer';
+      updateModeButtonsUI();
       els.aiDiffWrapper.classList.remove('hidden');
-      els.p2NameLabel.textContent = '詞魂智腦 (AI 挑戰者)';
-      els.p2Avatar.textContent = '🤖';
+      resetBattleState();
+    });
+
+    els.modeEndlessBtn.addEventListener('click', () => {
+      state.mode = 'endless';
+      updateModeButtonsUI();
+      els.aiDiffWrapper.classList.remove('hidden');
       resetBattleState();
     });
 
     els.modePvpBtn.addEventListener('click', () => {
+      if (state.battleSystem === 'realtime') {
+        state.battleSystem = 'turn';
+        els.sysTurnBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-cyan-600 text-white shadow-md flex items-center gap-1 cursor-pointer';
+        els.sysRealtimeBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer';
+      }
       state.mode = 'pvp';
-      els.modePvpBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-rose-600 text-white shadow-md flex items-center gap-1 cursor-pointer';
-      els.modeAiBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer';
+      updateModeButtonsUI();
       els.aiDiffWrapper.classList.add('hidden');
-      els.p2NameLabel.textContent = '玩家 2 (緋紅咒士)';
-      els.p2Avatar.textContent = '🦹';
       resetBattleState();
+    });
+
+    els.aiDifficulty.addEventListener('change', (e) => {
+      state.aiDiff = e.target.value;
+      state.customConfig.active = false;
+      resetBattleState();
+    });
+
+    els.timerToggleBtn.addEventListener('click', () => {
+      if (state.battleSystem === 'realtime') {
+        showAlert('⚡ 目前為即時對戰模式，若需使用單回合限時請先切回「⚔️ 回合制」！');
+        return;
+      }
+      state.timerEnabled = !state.timerEnabled;
+      if (state.timerEnabled) {
+        els.timerToggleText.textContent = `回合限時：${state.turnTimeLimit}s`;
+        els.timerToggleBtn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-bold border border-amber-500/50 bg-amber-950/50 hover:bg-amber-900/60 text-amber-300 transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer';
+        startTurnCountdown();
+      } else {
+        els.timerToggleText.textContent = '回合限時：關';
+        els.timerToggleBtn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/70 hover:bg-slate-700 text-slate-300 transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer';
+        if (state.countdownInterval) {
+          clearInterval(state.countdownInterval);
+          state.countdownInterval = null;
+        }
+        els.turnTimerWrapper.classList.add('hidden');
+      }
     });
 
     els.autoTtsBtn.addEventListener('click', () => {
@@ -1403,11 +2503,11 @@
       if (state.autoTts) {
         els.autoTtsIcon.textContent = '🔊';
         els.autoTtsText.textContent = '朗讀：開';
-        els.autoTtsBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold border border-emerald-500/40 bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-300 transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer';
+        els.autoTtsBtn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-bold border border-emerald-500/40 bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-300 transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer';
       } else {
         els.autoTtsIcon.textContent = '🔇';
         els.autoTtsText.textContent = '朗讀：關';
-        els.autoTtsBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/60 hover:bg-slate-700 text-slate-400 transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer';
+        els.autoTtsBtn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/60 hover:bg-slate-700 text-slate-400 transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer';
         window.speechSynthesis?.cancel();
       }
     });
@@ -1439,8 +2539,134 @@
       els.wordDetailCard.classList.add('hidden');
     });
 
-    loadFullDictionary();
-    resetBattleState();
+    // 結算 Modal 與登錄排行榜事件綁定
+    els.closeVictoryBtn.addEventListener('click', () => els.victoryModal.classList.add('hidden'));
+    els.playAgainFromEndBtn.addEventListener('click', () => {
+      els.victoryModal.classList.add('hidden');
+      resetBattleState();
+    });
+    els.viewBoardFromEndBtn.addEventListener('click', () => {
+      els.victoryModal.classList.add('hidden');
+      renderLeaderboard('all');
+      els.leaderboardModal.classList.remove('hidden');
+    });
+
+    els.saveRecordBtn.addEventListener('click', () => {
+      if (state.recordSaved || !state.lastEndStats) return;
+      const name = els.playerNameInput.value.trim() || '無名語靈師';
+      const entry = {
+        ...state.lastEndStats,
+        playerName: name
+      };
+      const list = loadLeaderboardData();
+      list.push(entry);
+      saveLeaderboardData(list);
+
+      state.recordSaved = true;
+      els.saveRecordBtn.disabled = true;
+      els.saveRecordBtn.textContent = '✅ 已成功登錄！';
+      showAlert(`🏆 戰績已登錄至排行榜（${name}）！`);
+    });
+
+    // 排行榜 Modal 事件綁定
+    els.openLeaderboardBtn.addEventListener('click', () => {
+      renderLeaderboard('all');
+      els.leaderboardModal.classList.remove('hidden');
+    });
+    els.closeLeaderboardBtn.addEventListener('click', () => els.leaderboardModal.classList.add('hidden'));
+    els.closeLeaderboardFooterBtn.addEventListener('click', () => els.leaderboardModal.classList.add('hidden'));
+
+    document.querySelectorAll('.lb-filter-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        renderLeaderboard(e.currentTarget.getAttribute('data-filter'));
+      });
+    });
+
+    els.clearLeaderboardBtn.addEventListener('click', () => {
+      localStorage.removeItem(LEADERBOARD_KEY);
+      renderLeaderboard(state.lbFilter);
+      showAlert('🗑️ 排行榜紀錄已全部清除！');
+    });
+
+    // 自定義戰鬥設定 Modal 事件綁定
+    els.openCustomBtn.addEventListener('click', () => {
+      const currentAtb = getAiAtbDuration();
+      els.cfgGlobalTimerEnabled.checked = state.globalTimerEnabled;
+      els.cfgGlobalTimeSec.value = state.globalTimeLimit;
+      els.cfgP1Hp.value = state.p1.maxHp;
+      els.cfgP2Hp.value = state.p2.maxHp;
+      els.cfgAtbSec.value = currentAtb;
+      els.cfgAtbRange.value = currentAtb;
+      els.cfgComboStep.value = String(getPlayerComboIncrement());
+      els.cfgTurnTime.value = state.turnTimeLimit;
+      els.customModal.classList.remove('hidden');
+    });
+
+    document.querySelectorAll('.time-quick-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        els.cfgGlobalTimeSec.value = e.currentTarget.getAttribute('data-sec');
+        els.cfgGlobalTimerEnabled.checked = true;
+      });
+    });
+
+    els.cfgAtbRange.addEventListener('input', (e) => {
+      els.cfgAtbSec.value = e.target.value;
+    });
+
+    els.cfgAtbSec.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      if (!isNaN(val)) {
+        els.cfgAtbRange.value = Math.min(30, Math.max(0.5, val));
+      }
+    });
+
+    els.closeCustomBtn.addEventListener('click', () => {
+      els.customModal.classList.add('hidden');
+    });
+
+    document.querySelectorAll('.cfg-preset-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const atbVal = e.currentTarget.getAttribute('data-atb');
+        els.cfgP1Hp.value = e.currentTarget.getAttribute('data-p1');
+        els.cfgP2Hp.value = e.currentTarget.getAttribute('data-p2');
+        els.cfgAtbSec.value = atbVal;
+        els.cfgAtbRange.value = atbVal;
+        els.cfgComboStep.value = e.currentTarget.getAttribute('data-combo');
+      });
+    });
+
+    els.applyCustomBtn.addEventListener('click', () => {
+      const globalEnabled = els.cfgGlobalTimerEnabled.checked;
+      const globalSec = Math.min(600, Math.max(15, parseInt(els.cfgGlobalTimeSec.value, 10) || 60));
+      const p1Hp = Math.min(99999, Math.max(10, parseInt(els.cfgP1Hp.value, 10) || 100));
+      const p2Hp = Math.min(99999, Math.max(10, parseInt(els.cfgP2Hp.value, 10) || 100));
+      const atbSec = Math.min(30, Math.max(0.5, parseFloat(els.cfgAtbSec.value) || 5.5));
+      const comboStep = parseFloat(els.cfgComboStep.value) || 0;
+      const turnSec = Math.min(120, Math.max(5, parseInt(els.cfgTurnTime.value, 10) || 15));
+
+      state.globalTimerEnabled = globalEnabled;
+      state.globalTimeLimit = globalSec;
+      state.customConfig = {
+        active: true,
+        p1MaxHp: p1Hp,
+        p2MaxHp: p2Hp,
+        atbSec: atbSec,
+        comboStep: comboStep
+      };
+      state.turnTimeLimit = turnSec;
+      if (state.timerEnabled) {
+        els.timerToggleText.textContent = `回合限時：${state.turnTimeLimit}s`;
+      }
+
+      els.customModal.classList.add('hidden');
+      resetBattleState();
+    });
+
+    // 初始化載入字典並重置對局
+    window.onload = function () {
+      loadFullDictionary();
+      resetBattleState();
+    };
   </script>
 </body>
 </html>
